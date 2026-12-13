@@ -142,5 +142,6 @@ The output is static: publish the `dist/` folder on any host (Netlify, Cloudflar
 
 ## Licenses
 
-- Latin Modern: [GUST Font License](public/fonts/LICENSE), by GUST e-foundry, distributed on CTAN.
+- The theme: [MIT](LICENSE), © 2026 Antonio Santiago (@acanimal). You may use, modify and redistribute it freely, including in forks and derived themes, as long as you keep the copyright and license notice.
+- Latin Modern: [GUST Font License](public/fonts/LICENSE), by GUST e-foundry, distributed on CTAN. The favicon is a Latin Modern glyph rendered by `scripts/favicon.ts`.
 - KaTeX: MIT.

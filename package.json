@@ -2,6 +2,8 @@
   "name": "astro-latex",
   "type": "module",
   "version": "0.0.1",
+  "license": "MIT",
+  "author": "Antonio Santiago (@acanimal)",
   "engines": {
     "node": ">=22.23.4"
   },
