@@ -3,8 +3,8 @@ schema: spec-driven
 context: |
   Code comments (including JSDoc, CSS comments and test names) must be written
   in English, and so must the README, other repository docs and developer-facing
-  messages (schema errors, build logs). Reader-facing
-  content (UI strings, sample posts) may be in Spanish.
+  messages (schema errors, build logs). The theme defaults to English (locale,
+  sample posts and pages); Spanish is kept as an alternate UI locale.
 
 # Project context (optional)
 # Add only constraints that should guide OpenSpec artifacts and workflows.

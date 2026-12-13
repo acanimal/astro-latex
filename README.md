@@ -10,7 +10,7 @@ An [Astro](https://astro.build) 7 theme for a personal blog that reads like a do
 - **Static search** with Pagefind, RSS feed and sitemap.
 - **SEO**: Open Graph/Twitter metadata, JSON-LD and generated social images that look like a LaTeX title page.
 - **Light/dark mode** without a flash; works without JavaScript.
-- **Language**: UI in Spanish or English.
+- **Language**: UI in English (default) or Spanish.
 
 Several features are inspired by [AstroPaper](https://github.com/satnaing/astro-paper).
 
@@ -63,10 +63,10 @@ Everything is customized in `src/config.ts`:
 ```ts
 export const SITE = {
   url: "https://example.com", // public URL, without a trailing slash
-  title: "Notas en Latin Modern",
+  title: "Notes in Latin Modern",
   author: "Ada Lovelace", // default post author
   description: "…",
-  locale: "es", // "es" | "en"
+  locale: "en", // "en" | "es"
   timezone: "Europe/Madrid", // IANA time zone for dates
   ogImage: undefined, // default social image (path in public/ or URL)
   googleVerification: undefined, // Google Search Console code
@@ -100,11 +100,11 @@ editPost: { enabled: true, url: "https://github.com/user/blog/edit/main/" },
 
 ### Language
 
-Set `SITE.locale` to `"en"` and rebuild: labels ("Contents", "Abstract", "Proof"…), dates, search messages and footnotes switch to English, and the document declares `<html lang="en">`, which also drives hyphenation.
+Set `SITE.locale` to `"es"` and rebuild: labels ("Índice", "Resumen", "Demostración"…), dates, search messages and footnotes switch to Spanish, and the document declares `<html lang="es">`, which also drives hyphenation.
 
 To add another language:
 
-1. Add it to the `Locale` type in `src/config.ts` (e.g. `"es" | "en" | "fr"`).
+1. Add it to the `Locale` type in `src/config.ts` (e.g. `"en" | "es" | "fr"`).
 2. Add its catalog in `src/i18n.ts`. If any key is missing, `npm run check` fails and tells you which one.
 
 ## Writing posts
