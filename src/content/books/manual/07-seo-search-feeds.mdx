@@ -15,7 +15,9 @@ Every page includes:
 - the author, from the page's `author` or `SITE.author`;
 - a canonical URL, which is the page's own address unless it sets `canonicalURL`;
 - Open Graph and Twitter Card tags with the title, the description, the URL and the social image;
-- links to the RSS feed and the sitemap, and the favicon.
+- links to the RSS feed, the sitemap and the site icons.
+
+The icons live in `public/`: `favicon.svg`, `favicon.ico` and `apple-touch-icon.png`, a Latin Modern "L" on a paper tile. Replace them with your own, or change the letter and colours at the top of `scripts/favicon.ts` and run `npm run favicon` to regenerate them.
 
 Posts and chapters are marked as articles, with their publication and update dates. When `SITE.googleVerification` is set, every page also carries the `google-site-verification` tag that Google Search Console asks for.
 
