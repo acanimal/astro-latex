@@ -6,4 +6,4 @@ draft: true
 tags: [theme]
 ---
 
-Drafts (`draft: true`) appear in `npm run dev` with a visible badge and are not published in production. It contains the word palimpsest to check that search does not index it.
+Drafts (`draft: true`) appear in `npm run dev` with a visible badge and are not published in production. See the chapter on [writing posts](/books/manual/writing/) of the manual. It contains the word palimpsest to check that search does not index it.

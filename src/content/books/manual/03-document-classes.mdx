@@ -1,0 +1,96 @@
+---
+title: Document classes
+description: The article, report and letter classes, the twocolumn option, the fields of a letter, and the errors the build reports when they are misused.
+pubDate: 2026-11-01
+---
+
+A LaTeX document starts with `\documentclass[options]{class}`, and the class decides how everything after it is laid out. The theme works the same way. A post or a page declares its class and options in the frontmatter:
+
+```yaml
+documentclass: report
+classoptions: [twocolumn]
+```
+
+Three classes are available: `article`, `report` and `letter`. A fourth, `book`, exists only through the books collection described in Chapter 6, and cannot be declared in a post.
+
+Posts without `documentclass` use the default class set in `POSTS.documentClass` (see Chapter 1), which is `article` unless you change it. Pages without `documentclass` are not typeset as a document of any class: they keep a plain look, with a simple title and unnumbered sections.
+
+## The article class
+
+`article` is the default. It shows a centered title block in the style of `\maketitle`, with the title, the author and the date, followed by the abstract (the post's `description`), a table of contents and the body. Sections are numbered: `##` headings are 1, 2, 3, `###` headings 1.1, 1.2, and `####` headings 1.1.1. Deeper headings are not numbered.
+
+Most posts on this site, including [the welcome post](/posts/welcome/), are articles.
+
+## The report class
+
+`report` is meant for longer documents. The title and the abstract form a title page that fills most of the window, like the first page of a printed report. Every `##` heading starts a chapter, labeled "Chapter 1", "Chapter 2" and so on, with its title underneath. Inside a chapter, `###` headings are sections numbered 1.1, 1.2 and `####` headings are subsections numbered 1.1.1.
+
+Theorem-like environments (Chapter 4) are numbered within each chapter: "Theorem 1.1", "Definition 2.1", "Lemma 2.2". As in LaTeX, an environment placed before the first chapter is numbered 0.1.
+
+When a report is printed, the title page, the table of contents and every chapter start on a new page.
+
+[A short report on primes and congruences](/posts/report-example/) is a complete example.
+
+## The letter class
+
+`letter` typesets a letter. It has no abstract, no table of contents and no section numbers. Instead, it shows:
+
+- the sender's address and the date, aligned to the right;
+- the recipient's address, aligned to the left;
+- the title, as the subject of the letter;
+- an opening line, the body, a closing line and a signature.
+
+These parts come from five fields that are only valid in a letter:
+
+```yaml
+---
+title: A letter to the readers of this blog
+pubDate: 2026-12-12
+documentclass: letter
+address: |
+  Notes in Latin Modern
+  12 Typesetting Lane
+  London
+recipient: |
+  To everyone who reads
+  these notes
+opening: Dear readers,
+closing: With my best regards,
+signature: Ada Lovelace
+---
+```
+
+`address` is the sender's address and `recipient` the recipient's. Both are optional, and both keep their line breaks when written as a YAML block with `|`. `opening` defaults to "Dear reader," and `closing` to "Yours sincerely," (or their Spanish equivalents when `SITE.locale` is `"es"`). `signature` defaults to the author of the post.
+
+The date of a letter is its `pubDate`. A page typeset as a letter has no `pubDate`, so it uses the optional `date` field instead, read in the site's time zone. Without `date`, a letter page is not dated.
+
+[A letter to the readers of this blog](/posts/letter-to-readers/) shows every field.
+
+## The twocolumn option
+
+`classoptions` is a list of class options. The only option, for now, is `twocolumn`, which works with `article` and `report`:
+
+```yaml
+documentclass: article
+classoptions: [twocolumn]
+```
+
+The option only changes the printed page. On screen, the post keeps a single column: two narrow columns are hard to read without fixed-height pages, because the reader has to scroll back up at the end of every column. When printed or saved as PDF, the title, the abstract and the table of contents keep the full width, and the body is set in two columns, like a conference paper.
+
+Some content needs care in two columns. Long lines of code wrap inside the column, and tables and display formulas are set slightly smaller. KaTeX cannot break a display formula across lines, so split long formulas by hand with `aligned` or `multline`. Theorem-like environments are never split between columns.
+
+[A two-column article for printing](/posts/two-column-article/) and [Math and theorem environments](/posts/math-and-theorems/) both use the option. Open your browser's print preview on them to see its effect.
+
+A book applies `classoptions` to every chapter at once, from its `index.md` (see Chapter 6).
+
+## Errors
+
+The build fails, with a message that names the file and the field, when:
+
+- `documentclass` is not one of `article`, `report` or `letter`;
+- `classoptions` contains an unknown option;
+- `twocolumn` is used with `letter`;
+- `twocolumn` is used in a page without `documentclass`;
+- one of the letter fields (`address`, `recipient`, `opening`, `closing` or `signature`) is used in a document that is not a letter.
+
+For example, adding `recipient` to an article stops the build with the message "`recipient` is only valid with `documentclass: letter`".

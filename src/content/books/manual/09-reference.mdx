@@ -1,0 +1,135 @@
+---
+title: Reference
+description: Every configuration key and every frontmatter field of the theme in one place, with its type, default value and the chapter that explains it.
+pubDate: 2026-12-02
+matter: appendix
+---
+
+This appendix lists every option of the theme. Each table covers one place where options are set. The last column names the chapter that explains the option in detail. A dash in the default column means that the option has no default value.
+
+## Configuration
+
+All configuration lives in `src/config.ts`. Type checking (`npm run check`, which also runs as part of `npm run build`) fails if an option has the wrong type.
+
+### Site: `SITE`
+
+| Option | Type | Default | Description | Chapter |
+| --- | --- | --- | --- | --- |
+| `url` | string | `"https://example.com"` | Public URL of the site, without a trailing slash. | 1 |
+| `title` | string | `"Notes in Latin Modern"` | Site title: header, `<title>`, RSS feed, social images. | 1 |
+| `author` | string | `"Ada Lovelace"` | Default author of posts, pages and books. | 1 |
+| `description` | string | sample text | Home page abstract and default meta description. | 1 |
+| `locale` | `"en"` or `"es"` | `"en"` | Language of the interface and of the document. | 1, 8 |
+| `timezone` | IANA time zone | `"Europe/Madrid"` | Time zone used to read and display dates. | 1, 2 |
+| `ogImage` | string, optional | `undefined` | Default social image: a path in `public/` or an absolute URL. | 1, 7 |
+| `googleVerification` | string, optional | `undefined` | Google Search Console verification code. | 1, 7 |
+
+### Posts: `POSTS`
+
+| Option | Type | Default | Description | Chapter |
+| --- | --- | --- | --- | --- |
+| `perPage` | number | `5` | Posts per page in `/posts/` and on tag pages. | 1 |
+| `perIndex` | number | `4` | Number of entries in the home page "Recent" section. | 1 |
+| `documentClass` | `"article"`, `"report"` or `"letter"` | `"article"` | Class of posts that do not set `documentclass`. | 1, 3 |
+| `chaptersInRecent` | boolean | `true` | Also list published book chapters under "Recent" on the home page. | 1, 6 |
+
+### Features: `FEATURES`
+
+| Option | Type | Default | Description | Chapter |
+| --- | --- | --- | --- | --- |
+| `search` | boolean | `true` | `/search/` page and Pagefind index. | 1, 7 |
+| `archives` | boolean | `true` | `/archives/` page, grouped by year and month. | 1, 7 |
+| `dynamicOgImage` | boolean | `true` | Generated social image for each post, book and chapter. | 1, 7 |
+| `editPost.enabled` | boolean | `false` | "View source" link at the end of posts and chapters. | 1 |
+| `editPost.url` | string | GitHub example | Base URL that the source file path is appended to. | 1 |
+| `backButton` | boolean | `true` | "Back" link at the top of each post. | 1, 8 |
+| `toc` | boolean | `true` | Table of contents in posts with two or more sections. | 1, 8 |
+| `themeToggle` | boolean | `true` | Light and dark mode toggle in the header. | 1, 8 |
+
+### Profiles and sharing: `SOCIALS` and `SHARE_LINKS`
+
+Both are arrays of objects with the same two fields.
+
+| Field | Type | In `SOCIALS` | In `SHARE_LINKS` | Chapter |
+| --- | --- | --- | --- | --- |
+| `name` | string | Link text in the footer. | Link text under each post. | 1, 7 |
+| `url` | string | Profile URL, linked with `rel="me"`. | URL template with `{url}` and `{title}` placeholders. | 1, 7 |
+
+## Posts
+
+Files in `src/content/posts/`, in Markdown (`.md`) or MDX (`.mdx`).
+
+| Field | Type | Default | Description | Chapter |
+| --- | --- | --- | --- | --- |
+| `title` | string | required | Title of the post. | 2 |
+| `description` | string | none | Abstract under the title, meta description, RSS summary. | 2 |
+| `pubDate` | date | required | Publication date: `2026-10-02` or `2026-10-02T18:30`. | 2 |
+| `updatedDate` | date | none | Date of the last significant update. | 2 |
+| `author` | string | `SITE.author` | Author of the post. | 2 |
+| `tags` | list of strings | `[]` | Tags, each with its own page under `/tags/`. | 2 |
+| `featured` | boolean | `false` | Listed under "Featured" on the home page. | 2 |
+| `draft` | boolean | `false` | Only visible in development. | 2 |
+| `timezone` | IANA time zone | `SITE.timezone` | Time zone in which the dates of this post are read. | 2 |
+| `hideToc` | boolean | `false` | Hides the table of contents of this post. | 2 |
+| `hideEditPost` | boolean | `false` | Hides the "View source" link of this post. | 1, 2 |
+| `ogImage` | image, path or URL | generated | Social image of the post. | 2, 7 |
+| `canonicalURL` | URL | the post's URL | Canonical URL, for posts first published elsewhere. | 2, 7 |
+| `slug` | string | file path | Replaces the file path in the URL. | 2 |
+| `documentclass` | `article`, `report` or `letter` | `POSTS.documentClass` | LaTeX document class. | 3 |
+| `classoptions` | list | `[]` | Class options. Only `twocolumn` exists. | 3 |
+| `address` | string | none | Sender's address. Letters only. | 3 |
+| `recipient` | string | none | Recipient's address. Letters only. | 3 |
+| `opening` | string | `"Dear reader,"` | Opening line. Letters only. | 3 |
+| `closing` | string | `"Yours sincerely,"` | Closing line. Letters only. | 3 |
+| `signature` | string | the author | Name under the closing. Letters only. | 3 |
+
+## Pages
+
+Files in `src/content/pages/`, in Markdown or MDX.
+
+| Field | Type | Default | Description | Chapter |
+| --- | --- | --- | --- | --- |
+| `title` | string | required | Title, also used as the navigation label. | 2 |
+| `description` | string | `SITE.description` | Meta description, and abstract in a page with a class. | 2 |
+| `order` | number | last | Position in the navigation. Pages without it go last, by title. | 2 |
+| `date` | date | none | Date of a letter, read in the site's time zone. | 2, 3 |
+| `ogImage` | image, path or URL | site default | Social image of the page. | 2, 7 |
+| `canonicalURL` | URL | the page's URL | Canonical URL. | 2, 7 |
+| `slug` | string | file path | Replaces the file path in the URL. | 2 |
+| `documentclass` | `article`, `report` or `letter` | none | Without it, the page keeps its plain look. | 3 |
+| `classoptions` | list | `[]` | Class options, as in posts. | 3 |
+| `address`, `recipient`, `opening`, `closing`, `signature` | string | as in posts | Letter fields, as in posts. | 3 |
+
+## Books
+
+The `index.md` (or `index.mdx`) file of each folder in `src/content/books/`.
+
+| Field | Type | Default | Description | Chapter |
+| --- | --- | --- | --- | --- |
+| `title` | string | required | Title of the book. | 6 |
+| `subtitle` | string | none | Subtitle under the title on the cover. | 6 |
+| `author` | string | `SITE.author` | Author of the book. | 6 |
+| `description` | string | none | Abstract on the cover, meta description. | 6 |
+| `ogImage` | image, path or URL | generated | Social image of the cover. | 6, 7 |
+| `classoptions` | list | `[]` | Class options applied to every chapter. | 6 |
+| `draft` | boolean | `false` | Makes every chapter a draft. | 6 |
+| `featured` | boolean | `false` | Listed under "Featured" on the home page. | 2, 6 |
+
+## Chapters
+
+Every other Markdown or MDX file in a book's folder.
+
+| Field | Type | Default | Description | Chapter |
+| --- | --- | --- | --- | --- |
+| `title` | string | required | Title of the chapter. | 6 |
+| `description` | string | the book's | Meta description, RSS summary. | 6 |
+| `pubDate` | date | required | Publication date of this chapter. | 6 |
+| `updatedDate` | date | none | Date of the last significant update. | 6 |
+| `author` | string | `SITE.author` | Author of the chapter. | 6 |
+| `matter` | `front`, `main` or `appendix` | `main` | Part of the book the chapter belongs to. | 6 |
+| `draft` | boolean | `false` | Only visible in development. | 6 |
+| `timezone` | IANA time zone | `SITE.timezone` | Time zone in which the dates are read. | 6 |
+| `slug` | string | file name without prefix | Public slug of the chapter. | 6 |
+| `hideEditPost` | boolean | `false` | Hides the "View source" link. | 6 |
+| `ogImage` | image, path or URL | generated | Social image of the chapter. | 6, 7 |
+| `canonicalURL` | URL | the chapter's URL | Canonical URL. | 6, 7 |

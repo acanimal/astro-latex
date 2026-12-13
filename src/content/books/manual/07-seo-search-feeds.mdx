@@ -1,0 +1,82 @@
+---
+title: SEO, sharing, search and feeds
+description: The metadata of every page, generated social images, share links, the RSS feed, the sitemap, static search with Pagefind and the archive.
+pubDate: 2026-11-01
+---
+
+This chapter is about what happens around your content: how pages describe themselves to search engines and social networks, how readers find and follow what you write, and how the theme lets them search and browse it. Most of it works without any configuration. The options involved are in `SITE` and `FEATURES` (Chapter 1) and in a few frontmatter fields (Chapter 2).
+
+## Metadata
+
+Every page includes:
+
+- a `<title>` made of the page title and `SITE.title`, such as "Books · Notes in Latin Modern" (the home page shows only the site title);
+- a meta description, from the page's `description` or `SITE.description`;
+- the author, from the page's `author` or `SITE.author`;
+- a canonical URL, which is the page's own address unless it sets `canonicalURL`;
+- Open Graph and Twitter Card tags with the title, the description, the URL and the social image;
+- links to the RSS feed and the sitemap, and the favicon.
+
+Posts and chapters are marked as articles, with their publication and update dates. When `SITE.googleVerification` is set, every page also carries the `google-site-verification` tag that Google Search Console asks for.
+
+Drafts and scheduled posts and chapters, which are only visible in development, are marked `noindex`.
+
+### Structured data
+
+Posts, books and chapters include structured data in JSON-LD, which search engines use to understand the page:
+
+- a post is a `BlogPosting`, with its headline, description, image, dates, author and tags as keywords;
+- a book's cover is a `Book`, with its chapters as parts;
+- a chapter is a `Chapter`, with its position in the book, and is linked to its `Book`.
+
+## Social images
+
+When a page is shared on a social network or in a messaging app, it is shown with an image. The theme picks it in this order:
+
+1. the page's own `ogImage`, if it sets one: an image next to the file, a path in `public/` or an absolute URL;
+2. with `FEATURES.dynamicOgImage` on, an image generated at build time;
+3. the site's default image: `SITE.ogImage` if it is set, or else one generated from the site title, author and description.
+
+Generated images are 1200 by 630 pixels and look like the title page of a LaTeX document, set in Latin Modern: the title, the author and the date. For chapters, the book's title appears above the chapter's. They are served at:
+
+- `/og/posts/<post>.png` for posts;
+- `/og/books/<book>.png` for book covers and `/og/books/<book>/<chapter>.png` for chapters;
+- `/og/default.png` for the default image, when `SITE.ogImage` is not set.
+
+Pages (such as About) do not get a generated image: they use their own `ogImage` or the site's default. The social image of this chapter is at [`/og/books/manual/seo-search-feeds.png`](/og/books/manual/seo-search-feeds.png).
+
+## Sharing and profiles
+
+Every post and chapter ends with the links of `SHARE_LINKS`, and every page ends with the profiles of `SOCIALS`, both described in Chapter 1. Share links are plain URLs, so no third-party script is loaded and no reader is tracked. Profile links are marked `rel="me"`, which lets services such as Mastodon verify that the site is yours.
+
+## RSS feed
+
+The feed at `/rss.xml` includes every published post and book chapter, newest first. Each entry has the title, the description, the date, the author and the link. Posts include their tags as categories, and chapters are titled "Book: Chapter". The feed declares the site's language. Drafts and scheduled content are never in the feed, even in development.
+
+## Sitemap
+
+`/sitemap-index.xml` lists every page of the site, so search engines can discover them. Features turned off in `FEATURES` leave no entries, and the search page is left out because it has no content of its own.
+
+## Search
+
+With `FEATURES.search` on, the site has a search page at `/search/`, linked from the header. Search is static: `npm run build` creates an index with [Pagefind](https://pagefind.app) after building the site, and the browser downloads only the small parts of the index that a query needs. No server or external service is involved.
+
+Only the body of published posts and book chapters is indexed. Chapters appear in the results as "Chapter · Book". Pages, book covers, lists, tables of contents and navigation are left out, so results point to actual content.
+
+The query is part of the URL, as in `/search/?q=theorem`, so a search can be bookmarked or shared. Try [a search for `perPage`](/search/?q=perPage): it finds Chapter 1 and the reference in Appendix A.
+
+The index only exists after a build. In `npm run dev`, the search page shows a notice instead. To try search locally, run:
+
+```sh
+npm run build && npm run preview
+```
+
+Search needs JavaScript. Without it, the page says so.
+
+## Archive
+
+With `FEATURES.archives` on, `/archives/` lists every published post, grouped by year and month, newest first, and an "Archives" link appears in the header. Book chapters are not included: they are listed in their book.
+
+## Tags
+
+`/tags/` lists every tag with its number of posts, and each tag has a page at `/tags/<tag>/` listing its posts, `POSTS.perPage` at a time. Tags are always on: a site that uses none simply has an empty tag list.

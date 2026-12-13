@@ -1,0 +1,121 @@
+---
+title: Math and theorems
+description: Inline and display formulas typeset with KaTeX, and the theorem-like environments available in MDX, with their automatic numbering.
+pubDate: 2026-11-01
+---
+
+Math is the reason many people choose <LaTeX />, so the theme treats it as a first-class citizen. Formulas are typeset at build time and need no JavaScript in the browser, and theorem-like environments are numbered automatically, as with the `amsthm` package.
+
+## Formulas
+
+Write inline formulas between single dollar signs and display formulas between double dollar signs, each on its own line:
+
+```md
+Euler's identity, $e^{i\pi} + 1 = 0$, inline, and as a block:
+
+$$
+\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}
+$$
+```
+
+Euler's identity, $e^{i\pi} + 1 = 0$, inline, and as a block:
+
+$$
+\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}
+$$
+
+Formulas are rendered by [KaTeX](https://katex.org), which supports most of the math commands of <LaTeX /> and `amsmath`, including environments such as `aligned`, `cases`, `matrix` and `pmatrix`:
+
+$$
+f(n) =
+\begin{cases}
+  n/2 & \text{if } n \text{ is even}, \\
+  3n + 1 & \text{if } n \text{ is odd}.
+\end{cases}
+$$
+
+Formulas work the same way in Markdown and MDX files, in posts, pages and book chapters. A formula with an error, such as an unknown command, is shown highlighted in red with its source instead of breaking the build, so a typo never stops a deployment.
+
+### Macros
+
+A `\newcommand` written inside a formula applies to that formula only. To define macros for the whole site, pass KaTeX's `macros` option to `rehype-katex` in `astro.config.mjs`:
+
+```js title="astro.config.mjs"
+rehypePlugins: [
+  [
+    rehypeKatex,
+    {
+      throwOnError: false,
+      strict: "ignore",
+      errorColor: "#c41a1a",
+      macros: { "\\R": "\\mathbb{R}" }, // [!code ++]
+    },
+  ],
+],
+```
+
+## Theorem-like environments
+
+MDX files can use eight environments, written as components. They are available in every post, page and chapter without importing them:
+
+| Component | Label | Body |
+| --- | --- | --- |
+| `Theorem` | Theorem | italic |
+| `Lemma` | Lemma | italic |
+| `Corollary` | Corollary | italic |
+| `Proposition` | Proposition | italic |
+| `Definition` | Definition | upright |
+| `Remark` | Remark | upright |
+| `Example` | Example | upright |
+| `Proof` | Proof | upright, ends with ∎ |
+
+Each environment accepts an optional `title`, shown in parentheses after the label. The body can contain Markdown and formulas:
+
+```mdx
+<Definition>
+  An integer $p > 1$ is *prime* if its only positive divisors are $1$ and $p$.
+</Definition>
+
+<Theorem title="Euclid">There are infinitely many primes.</Theorem>
+
+<Proof>
+  If there were finitely many, $p_1, \dots, p_k$, the number
+  $p_1 \cdots p_k + 1$ would not be divisible by any of them.
+</Proof>
+```
+
+This is the result:
+
+<Definition>
+  An integer $p > 1$ is *prime* if its only positive divisors are $1$ and $p$.
+</Definition>
+
+<Theorem title="Euclid">There are infinitely many primes.</Theorem>
+
+<Proof>
+  If there were finitely many, $p_1, \dots, p_k$, the number $p_1 \cdots p_k + 1$ would not be divisible by any of them.
+</Proof>
+
+For `Proof`, `title` replaces the label instead of following it, so `<Proof title="Proof of Euclid's theorem">` starts with "Proof of Euclid's theorem."
+
+Labels follow the site's language: with `SITE.locale` set to `"es"`, they read "Teorema", "Lema", "Demostración" and so on.
+
+### Numbering
+
+All environments except `Proof` share a single counter, as with `\newtheorem{lemma}[theorem]{Lemma}` in LaTeX: a post can have "Definition 1", "Theorem 2" and "Lemma 3". The counter starts again in every document. Numbers depend on the document:
+
+- in an `article`, environments are numbered 1, 2, 3 across the whole post;
+- in a `report`, they are numbered within each chapter: 1.1, 1.2, 2.1 (see Chapter 3);
+- in a book chapter, they are numbered within the chapter: the definition and the theorem above are 4.1 and 4.2, because this is Chapter 4. In an appendix they are A.1, A.2, and in the front matter just 1, 2.
+
+<Remark>
+  This remark is 4.3: the counter continues across sections, and only `Proof` is left out.
+</Remark>
+
+## Logos
+
+Two more components typeset the logos of <TeX /> and <LaTeX />, with their lowered and raised letters:
+
+```mdx
+Written with <LaTeX /> in mind, on top of <TeX />.
+```

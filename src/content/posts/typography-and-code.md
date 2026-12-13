@@ -62,6 +62,10 @@ And a numbered one:
 
 Footnotes are numbered and appear at the end[^1], after a short rule, as in LaTeX[^knuth].
 
+## Read more
+
+Chapter 5 of the manual, [Typography and code](/books/manual/typography-and-code/), describes every element shown here and all the options of code blocks.
+
 [^1]: This is the first footnote.
 
 [^knuth]: Donald Knuth created TeX in 1978 because he did not like how the printer's proofs of his work looked.

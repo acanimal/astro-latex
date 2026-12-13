@@ -5,7 +5,7 @@ pubDate: 2026-10-02
 tags: [math]
 ---
 
-This post lives in `src/content/posts/2026/`, so it is published at `/posts/2026/fourier-series/`.
+This post lives in `src/content/posts/2026/`, so it is published at `/posts/2026/fourier-series/`. The chapter on [writing posts](/books/manual/writing/) of the manual explains how URLs are built.
 
 ## The series
 

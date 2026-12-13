@@ -23,4 +23,4 @@ A letter is the right format for a note like this one. It has no abstract, no ta
 
 In the coming months I will write about the history of typesetting, a few elegant proofs, and how this site is built.
 
-If you have suggestions, you can find me on the profiles linked at the bottom of every page.
+If you have suggestions, you can find me on the profiles linked at the bottom of every page. And if you want to write letters like this one, the chapter on [document classes](/books/manual/document-classes/) of the manual describes every field of the `letter` class.

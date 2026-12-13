@@ -11,4 +11,4 @@ He decided to write his own system. He thought it would take a few months; it to
 
 ## Latin Modern
 
-Latin Modern is an extended version of Computer Modern, maintained by the Polish group GUST, with many more accented characters. It is the typeface of this blog.
+Latin Modern is an extended version of Computer Modern, maintained by the Polish group GUST, with many more accented characters. It is the typeface of this blog. The chapter on [customizing the theme](/books/manual/customizing/) of the manual explains how the fonts are loaded and how to replace them.

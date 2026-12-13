@@ -129,15 +129,22 @@ export function neighbors<T extends { id: string }>(
   return { prev: chapters[i - 1], next: chapters[i + 1] };
 }
 
-/** Publication date of the most recent chapter, or `undefined` if there are none. */
-export function lastPublished(chapters: ChapterLike[]): Date | undefined {
-  let last: Date | undefined;
+/** The chapter with the most recent publication date, or `undefined` if there are none. */
+export function latestChapter<T extends ChapterLike>(
+  chapters: T[],
+): T | undefined {
+  let latest: T | undefined;
   for (const c of chapters) {
-    if (!last || c.data.pubDate.getTime() > last.getTime()) {
-      last = c.data.pubDate;
+    if (!latest || c.data.pubDate.getTime() > latest.data.pubDate.getTime()) {
+      latest = c;
     }
   }
-  return last;
+  return latest;
+}
+
+/** Publication date of the most recent chapter, or `undefined` if there are none. */
+export function lastPublished(chapters: ChapterLike[]): Date | undefined {
+  return latestChapter(chapters)?.data.pubDate;
 }
 
 const fileOf = (c: ChapterLike) => c.filePath ?? c.id;

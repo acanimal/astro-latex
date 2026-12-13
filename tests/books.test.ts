@@ -4,6 +4,7 @@ import {
   bookStructure,
   chapterSlug,
   lastPublished,
+  latestChapter,
   neighbors,
   publishedStructure,
   validateBooks,
@@ -112,6 +113,18 @@ test("lastPublished returns the most recent date", () => {
     chapter("n/02-b", { pubDate: new Date("2026-06-01T00:00:00Z") }),
   ]);
   assert.equal(last?.toISOString(), "2026-06-01T00:00:00.000Z");
+});
+
+test("latestChapter returns the chapter published last, whatever the order", () => {
+  const newest = chapter("n/01-a", {
+    pubDate: new Date("2026-06-01T00:00:00Z"),
+  });
+  const latest = latestChapter([
+    newest,
+    chapter("n/02-b", { pubDate: new Date("2026-01-01T00:00:00Z") }),
+  ]);
+  assert.equal(latest, newest);
+  assert.equal(latestChapter([]), undefined);
 });
 
 test("validateBooks accepts a valid book", () => {

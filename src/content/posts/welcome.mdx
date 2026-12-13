@@ -1,6 +1,6 @@
 ---
 title: Welcome to a blog typeset like an article
-description: An introduction to the astro-latex theme, a personal blog that reads like a document typeset with LaTeX, and a tour of what it can do.
+description: An introduction to the astro-latex theme, a personal blog that reads like a document typeset with LaTeX, and a tour of the sample content that shows what it can do.
 pubDate: 2026-12-01
 tags: [theme, typography]
 featured: true
@@ -10,11 +10,7 @@ This blog imitates the look of a <LaTeX /> `article` document: Latin Modern type
 
 The idea is simple. For decades, <TeX /> has been the benchmark for high-quality typesetting, and many of us associate its look with carefully written texts. Why not read a blog the same way?
 
-## What's included
-
-The theme ships with what you would expect from a personal blog: posts and pages in Markdown or MDX, tags, an archive, search, an RSS feed, a sitemap and dark mode. It also offers math formulas with KaTeX and theorem-like environments.
-
-### Math
+## A taste of it
 
 You can write inline formulas, such as $a^2 + b^2 = c^2$, or display ones:
 
@@ -22,7 +18,7 @@ $$
 \sum_{n=1}^{\infty} \frac{1}{n^2} = \frac{\pi^2}{6}.
 $$
 
-### Environments
+MDX posts can use theorem-like environments, numbered automatically:
 
 <Theorem title="Euclid">
   There are infinitely many primes.
@@ -32,6 +28,24 @@ $$
   Suppose there were only finitely many, $p_1, \dots, p_k$. The number $p_1 p_2 \cdots p_k + 1$ is not divisible by any of them, which is absurd.
 </Proof>
 
+## The manual
+
+Every feature and every option of the theme is documented in [The astro-latex Manual](/books/manual/), a book typeset with the theme itself. Start with the [preface](/books/manual/preface/) for a quick start, or go straight to the [reference](/books/manual/reference/) for a table of every option.
+
+## A tour of the sample posts
+
+The other posts on this site each show one feature in use, and link to the chapter of the manual that explains it:
+
+- [Math and theorem environments](/posts/math-and-theorems/): formulas and every environment.
+- [Tables, code, quotes and footnotes](/posts/typography-and-code/): the prose elements.
+- [A short report on primes and congruences](/posts/report-example/): the `report` class.
+- [A letter to the readers of this blog](/posts/letter-to-readers/): the `letter` class.
+- [A two-column article for printing](/posts/two-column-article/): the `twocolumn` option.
+- [A short note on Fourier series](/posts/2026/fourier-series/): a post in a subfolder.
+- [Five LaTeX macros I use every day](/posts/useful-macros/): a post with its own time zone and no table of contents.
+
+There are also two books: the manual and [A Short Book on Numbers](/books/a-short-book/), which is published one chapter at a time.
+
 ## Getting started
 
-Edit `src/config.ts` with your title, author and language, delete these sample posts and write your own in `src/content/posts/`. The README explains every option.
+Edit `src/config.ts` with your title, author and language, remove the sample content and write your own posts in `src/content/posts/`. The [preface of the manual](/books/manual/preface/) explains each step.

@@ -4,6 +4,8 @@ import {
   bookOf,
   bookStructure,
   inheritBookDraft,
+  isBookUnpublished,
+  latestChapter,
   validateBooks,
   type Structured,
 } from "./books.ts";
@@ -127,6 +129,34 @@ export function chapterItem(book: Book, chapter: Chapter): ListItem {
     draft: isUnpublished(chapter),
     description: chapter.data.description,
   };
+}
+
+/**
+ * A book as an entry of a post list: it links to its cover and is dated by its
+ * most recent visible chapter. `chapters` must not be empty.
+ */
+export function bookItem(book: Book, chapters: Chapter[]): ListItem {
+  const latest = latestChapter(chapters)!;
+  return {
+    href: `/books/${book.id}/`,
+    title: book.data.title,
+    date: latest.data.pubDate,
+    timezone: latest.data.timezone,
+    draft: isBookUnpublished(chapters),
+    description: book.data.description,
+  };
+}
+
+/**
+ * The home page "Featured" section: featured posts and featured books with at
+ * least one visible chapter, newest first.
+ */
+export async function getFeaturedItems(): Promise<ListItem[]> {
+  const items = (await getFeatured()).map(postItem);
+  for (const { book, chapters } of await getPublishedBooks()) {
+    if (book.data.featured) items.push(bookItem(book, chapters));
+  }
+  return items.sort((a, b) => b.date.getTime() - a.date.getTime());
 }
 
 /**

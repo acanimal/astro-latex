@@ -1,0 +1,143 @@
+---
+title: Configuration
+description: The site configuration file, src/config.ts, and every option it holds - site data, post listings, feature flags, social profiles and share links.
+pubDate: 2026-11-01
+---
+
+Everything you need to set up a site is in one file, `src/config.ts`. It exports five constants: `SITE`, `POSTS`, `FEATURES`, `SOCIALS` and `SHARE_LINKS`. Each one is checked against a TypeScript type, so a misspelled key or a value of the wrong type makes `npm run check` (and therefore `npm run build`) fail before anything is published.
+
+After changing the configuration, restart the development server or rebuild the site. Values are read at build time.
+
+## Site data
+
+`SITE` describes the site as a whole:
+
+```ts title="src/config.ts"
+export const SITE = {
+  url: "https://example.com",
+  title: "Notes in Latin Modern",
+  author: "Ada Lovelace",
+  description:
+    "A personal blog that looks like a document typeset with LaTeX: math, code and prose.",
+  locale: "en",
+  timezone: "Europe/Madrid",
+  ogImage: undefined,
+  googleVerification: undefined,
+} satisfies SiteConfig as SiteConfig;
+```
+
+`url` is the public address of the site, without a trailing slash. It is used to build canonical URLs, the sitemap, the RSS feed and the absolute addresses of social images, so change it before your first deployment.
+
+`title` appears in the header, in the `<title>` of every page (after the page's own title, as in "Configuration · Notes in Latin Modern"), in the RSS feed and on the generated social images. `description` is the abstract on the home page and the meta description of pages that have none of their own.
+
+`author` is the default author of every post, page and book. A post, chapter or book can override it with its own `author` field. It also appears in the footer's copyright line.
+
+`locale` sets the language of the interface and of the document: `"en"` (the default) or `"es"`. It changes labels such as "Contents" and "Abstract", the format of dates, the hyphenation patterns the browser uses and the `lang` attribute of every page. Chapter 8 explains how to add another language.
+
+`timezone` is an IANA time zone name such as `"Europe/Madrid"` or `"America/New_York"`. Frontmatter dates are read as wall-clock time in this zone, and every date on the site is displayed in it. A post can override it with its own `timezone` field (see Chapter 2).
+
+`ogImage` is the default social image, used by pages that have no image of their own. It can be a path inside `public/` (such as `"/og.png"`) or an absolute URL. When it is `undefined`, the theme generates one at `/og/default.png` from the site title, author and description.
+
+`googleVerification` is the verification code from Google Search Console. When set, it is added to every page as a `google-site-verification` meta tag.
+
+## Post listings
+
+`POSTS` controls how posts are listed and how they look by default:
+
+```ts title="src/config.ts"
+export const POSTS = {
+  perPage: 5,
+  perIndex: 4,
+  documentClass: "article",
+  chaptersInRecent: true,
+} satisfies PostsConfig as PostsConfig;
+```
+
+`perPage` is the number of posts on each page of `/posts/` and of every tag page. Further pages are at `/posts/2/`, `/posts/3/` and so on.
+
+`perIndex` is the number of entries in the "Recent" section of the home page. Featured posts have their own section above it and are not counted.
+
+`documentClass` is the document class of every post that does not set `documentclass` in its frontmatter: `"article"`, `"report"` or `"letter"`. Chapter 3 describes the classes.
+
+`chaptersInRecent` mixes published book chapters with posts in the home page "Recent" section, sorted by date. Chapters are listed as "Book: Chapter". When it is `false`, chapters only appear in their book, in the RSS feed and in search.
+
+## Feature flags
+
+`FEATURES` turns optional features on and off. A disabled feature disappears completely: its routes are not generated, nothing links to it, the sitemap leaves it out and none of its assets are loaded.
+
+```ts title="src/config.ts"
+export const FEATURES = {
+  search: true,
+  archives: true,
+  dynamicOgImage: true,
+  editPost: {
+    enabled: false,
+    url: "https://github.com/user/blog/edit/main/",
+  },
+  backButton: true,
+  toc: true,
+  themeToggle: true,
+} satisfies FeaturesConfig;
+```
+
+`search` adds the `/search/` page and a "Search" link in the header, and makes `npm run build` generate a Pagefind index. See Chapter 7.
+
+`archives` adds the `/archives/` page, which lists every published post grouped by year and month, and an "Archives" link in the header.
+
+`dynamicOgImage` generates a social image for every post, book and chapter that has no `ogImage` of its own. With it off, those pages use the site's default image. See Chapter 7.
+
+`editPost` adds a "View source" link at the end of every post and book chapter. It is disabled by default, so this site does not show it. To enable it, set `enabled` to `true` and `url` to the base that the file's path in the repository is appended to. For a GitHub repository named `user/blog` with a `main` branch:
+
+```ts title="src/config.ts"
+editPost: {
+  enabled: true,
+  url: "https://github.com/user/blog/edit/main/",
+},
+```
+
+The link of this chapter would then point to `https://github.com/user/blog/edit/main/src/content/books/manual/01-configuration.mdx`. A single post or chapter can hide its link with `hideEditPost: true`.
+
+`backButton` adds a "Back" link at the top of each post. When the reader came from another page of the site, the link returns to it, so it works like the browser's back button. Otherwise it goes to `/posts/`.
+
+`toc` shows a table of contents, with dot leaders and section numbers, at the top of every post that has at least two top-level sections. A post can hide its own with `hideToc: true`. Book chapters do not have one: the book's cover lists the sections of every chapter instead.
+
+`themeToggle` adds a button to the header to switch between light and dark mode, and remembers the choice. With it off, the site follows the reader's system preference. See Chapter 8.
+
+## Social profiles
+
+`SOCIALS` is a list of profiles, linked in the footer of every page together with the RSS feed:
+
+```ts title="src/config.ts"
+export const SOCIALS: SocialLink[] = [
+  { name: "GitHub", url: "https://github.com/user" },
+  { name: "Mastodon", url: "https://mastodon.social/@user" },
+];
+```
+
+Each entry has a `name`, the text of the link, and a `url`. Links are marked `rel="me"`, which lets services such as Mastodon verify that the site is yours. With an empty list, the footer shows only the copyright line.
+
+## Share links
+
+`SHARE_LINKS` is a list of links shown under every post and chapter to share it. No third-party scripts are loaded: each link is a plain URL.
+
+```ts title="src/config.ts"
+export const SHARE_LINKS: ShareLink[] = [
+  { name: "Email", url: "mailto:?subject={title}&body={url}" },
+  {
+    name: "Bluesky",
+    url: "https://bsky.app/intent/compose?text={title}%20{url}",
+  },
+  {
+    name: "Mastodon",
+    url: "https://mastodonshare.com/?text={title}&url={url}",
+  },
+];
+```
+
+`name` is the text of the link. `url` is a template in which `{url}` is replaced by the canonical address of the post and `{title}` by its title, both already URL-encoded. To add a service, add an entry with its sharing URL. For example, LinkedIn:
+
+```ts
+{ name: "LinkedIn", url: "https://www.linkedin.com/sharing/share-offsite/?url={url}" },
+```
+
+With an empty list, the "Share" line disappears.

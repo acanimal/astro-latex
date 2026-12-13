@@ -217,6 +217,8 @@ const books = defineCollection({
       classoptions: z.array(z.enum(CLASS_OPTIONS)).default([]),
       /** Makes every chapter a draft, whatever its own `draft` says. */
       draft: z.boolean().default(false),
+      /** Lists the book under "Featured" on the home page. */
+      featured: z.boolean().default(false),
     }),
 });
 

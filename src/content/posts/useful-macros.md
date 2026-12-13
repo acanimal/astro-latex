@@ -7,7 +7,7 @@ tags: [tex]
 hideToc: true
 ---
 
-This post sets `timezone` in its frontmatter, so its date is read in Mexico City time. It also hides the table of contents with `hideToc`.
+This post sets `timezone` in its frontmatter, so its date is read in Mexico City time. It also hides the table of contents with `hideToc`. Both fields are described in the chapter on [writing posts](/books/manual/writing/) of the manual, and the section on macros in [Math and theorems](/books/manual/math-and-theorems/) explains how to define macros for the whole site.
 
 ## Number sets
 

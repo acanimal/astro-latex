@@ -1,0 +1,114 @@
+---
+title: Customizing and deploying
+description: Changing the look, colors, fonts and code themes, light and dark mode, the language of the interface, the project structure, development scripts and deployment.
+pubDate: 2026-11-01
+---
+
+The configuration file covers what most sites need. This chapter is for going further: changing how the site looks, translating the interface, and publishing the result.
+
+## Project structure
+
+```text
+src/
+├── config.ts             ← site configuration (Chapter 1)
+├── i18n.ts               ← interface strings for each language
+├── content.config.ts     ← frontmatter schemas of posts, pages, books and chapters
+├── content/
+│   ├── posts/            ← posts (Chapter 2)
+│   ├── pages/            ← standalone pages (Chapter 2)
+│   └── books/            ← one folder per book (Chapter 6)
+├── components/           ← header, footer, tables of contents, pagination…
+│   └── mdx/              ← Theorem, Lemma, Proof, logos (Chapter 4)
+├── layouts/              ← Base (head and metadata) and Post
+├── lib/                  ← dates, publishing, books, SEO, social images, Shiki
+├── optional-pages/       ← /archives and /search, added depending on FEATURES
+├── pages/                ← routes
+└── styles/               ← fonts.css and latex.css
+public/fonts/             ← Latin Modern as WOFF2, for the browser
+src/assets/fonts/         ← Latin Modern as OTF, for generating social images
+```
+
+## The look
+
+All styling lives in `src/styles/latex.css`. Its first lines define CSS variables for the light mode, and the following blocks redefine them for the dark mode:
+
+| Variable | Use |
+| --- | --- |
+| `--paper` | Page background |
+| `--ink` | Text |
+| `--muted` | Secondary text: dates, metadata |
+| `--rule`, `--rule-light` | Rules of tables, titles and separators |
+| `--link` | Links |
+| `--code-bg` | Background of code blocks |
+| `--mark` | Highlighted lines of code |
+| `--diff-add`, `--diff-remove` | Added and removed lines of code |
+| `--focus` | Keyboard focus outline |
+| `--error` | Formulas with errors |
+| `--measure` | Width of the text column, `38em` by default |
+| `--parindent` | Paragraph indent, `1.5em` by default |
+| `--font-roman`, `--font-display`, `--font-caps`, `--font-mono` | Font stacks |
+
+Change a variable in all three places where it is defined (light mode, dark mode chosen with the toggle, and dark mode from the system preference) to keep the modes consistent. The base font size is 125% of the browser's, so that 10 pt on paper corresponds to about 20 pixels on screen.
+
+The rest of the file is organized by component: base elements, prose, headings and their numbering, code, math, theorems, the document classes (scoped with `[data-class="report"]`, `[data-class="letter"]` and `[data-class="book"]`), lists and navigation, and the print styles at the end.
+
+### Fonts
+
+Latin Modern is self-hosted, so no font service is contacted. The browser loads the WOFF2 files in `public/fonts/`, declared in `src/styles/fonts.css`, and social images are drawn with the OTF files in `src/assets/fonts/`. To use another typeface, replace the files and the `@font-face` rules, and change the `--font-*` variables. Latin Modern is distributed under the GUST Font License, included in both folders.
+
+### Code colors
+
+The colors of code blocks are two Shiki themes, `latexLight` and `latexDark`, defined in `src/lib/shiki-themes.ts`. They imitate the `listings` package: bold keywords, italic comments and few colors, all with WCAG AA contrast. Each theme is a small palette of foreground, background, comment, string, constant, function, type and tag colors, so changing it only takes a few hex values.
+
+## Light and dark mode
+
+The site has a light and a dark mode. By default it follows the reader's system preference. With `FEATURES.themeToggle` on, a button in the header switches between them, and the choice is saved in the browser and applied before the page is painted, so there is no flash of the wrong mode. Without JavaScript, or with the toggle disabled, the site follows the system preference.
+
+## Navigation and reading aids
+
+Three flags of `FEATURES` control reading aids:
+
+- `backButton` adds the "Back" link at the top of each post (Chapter 1).
+- `toc` adds the table of contents of posts (Chapter 2).
+- `themeToggle` adds the mode toggle described above.
+
+The header lists, in order: Posts, Books (when there is a published book), Tags, Archives (with `FEATURES.archives`), every page sorted by `order` (Chapter 2) and Search (with `FEATURES.search`). Every post and chapter also ends with a "Back to top" link.
+
+## Language
+
+`SITE.locale` sets the language of the interface: `"en"` for English, the default, or `"es"` for Spanish. Changing it and rebuilding switches every label ("Contents", "Abstract", "Proof", "Chapter"…), the format of dates, the default opening and closing of letters, the messages of the search page and the heading of footnotes. The document declares the language in its `lang` attribute, which also drives hyphenation. The sample content is in English and is not translated.
+
+All interface strings are in `src/i18n.ts`, one catalog per language. To add a language, for example French:
+
+1. Add it to the `Locale` type in `src/config.ts`: `export type Locale = "en" | "es" | "fr";`.
+2. Add a `fr` catalog to `src/i18n.ts`, with the same keys as the others.
+3. Set `SITE.locale` to `"fr"`.
+
+If a key is missing from the new catalog, `npm run check` fails and names it. Dates are formatted by the browser's `Intl` support, so they need no translation.
+
+## Optional pages
+
+The archive and the search page are not regular routes in `src/pages/`. They live in `src/optional-pages/`, and a small integration in `astro.config.mjs` adds them only when `FEATURES.archives` and `FEATURES.search` are on, so a disabled feature leaves no trace in the build. Use the same pattern for any page you want to make optional.
+
+## Development scripts
+
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Development server at `http://localhost:4321`, with drafts and scheduled content visible |
+| `npm run build` | Type-checks, builds into `dist/` and generates the search index |
+| `npm run preview` | Serves `dist/` to review the build, with search working |
+| `npm run check` | Type checking with `astro check` |
+| `npm test` | Tests for dates, publishing, books, document classes and documentation coverage |
+| `npm run lint` | ESLint with Astro and TypeScript support |
+| `npm run format` | Formats every file with Prettier |
+| `npm run format:check` | Checks formatting without changing anything |
+
+`npm test` includes a check that every option of the theme is listed in Appendix A of this manual. If you add an option to `src/config.ts` or a field to `src/content.config.ts`, document it there.
+
+## Deployment
+
+The build is a folder of static files, `dist/`, that any static host can serve: Netlify, Cloudflare Pages, GitHub Pages, Vercel or your own server. Configure the host to run `npm run build` and publish `dist/`, with Node 22.23 or later.
+
+Before the first deployment, set `SITE.url` to the public address of the site: canonical URLs, the sitemap, the feed and social images depend on it.
+
+Scheduled posts and chapters are published by the first build after their date. To publish them on time, trigger a build periodically, for example with a daily deploy hook or a scheduled CI job.

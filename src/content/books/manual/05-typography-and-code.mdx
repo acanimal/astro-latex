@@ -1,0 +1,136 @@
+---
+title: Typography and code
+description: How prose is typeset - paragraphs, lists, quotes, tables and footnotes - and every feature of code blocks, from file names to highlighted lines and diffs.
+pubDate: 2026-11-01
+---
+
+You write plain Markdown, and the theme typesets it the way <LaTeX /> would. This chapter describes what each Markdown element becomes. None of it needs configuration.
+
+## Text
+
+Body text is set in Latin Modern Roman, the digital descendant of Knuth's Computer Modern. It is justified and hyphenated according to the language of the site (`SITE.locale`). Paragraphs are not separated by blank space but by a first-line indent, except the first paragraph after a heading, a list, a quote or a display formula, which starts flush left.
+
+This paragraph, for example, is indented, while the first one of the section is not. _Italics_, **bold** and `inline code` work as usual. Inline code is set in Latin Modern Mono.
+
+Section headings follow the sizes of the LaTeX classes and are numbered in posts and chapters (see Chapter 3). The first heading level inside a post is `##`: the title of the post is the only `#`.
+
+## Lists and quotes
+
+Bulleted lists use bullets at the first level and dashes at the second:
+
+- Latin Modern Roman for the text.
+- Latin Modern Mono for code.
+  - Both are self-hosted, so no font service is contacted.
+- KaTeX for formulas.
+
+Numbered lists are numbered as in Markdown:
+
+1. Write the post in Markdown.
+2. Build the site.
+3. Publish the `dist/` folder.
+
+Quotes are indented on both sides, like the `quote` environment:
+
+> Typography exists to honor content.
+>
+> — Robert Bringhurst
+
+## Tables
+
+Tables follow the style of the `booktabs` package: no vertical lines and three horizontal rules, thicker at the top and the bottom. Column alignment comes from the Markdown syntax (`:--`, `:-:`, `--:`):
+
+| Class     | Typical use        | Base size |
+| --------- | ------------------ | --------: |
+| `article` | Articles and notes |     10 pt |
+| `report`  | Long reports       |     10 pt |
+| `book`    | Books              |     10 pt |
+
+Tables are centered and use lining, tabular figures, so numbers line up in columns.
+
+## Footnotes
+
+Footnotes use the Markdown syntax `[^name]`. They are numbered in order of appearance and collected at the end of the document under a short rule, as in <LaTeX />[^1]. Each note links back to its reference[^knuth].
+
+```md
+...as in LaTeX[^1].
+
+[^1]: This is the first footnote.
+```
+
+[^1]: This is the first footnote.
+
+[^knuth]: Donald Knuth created TeX because he did not like how the printer's proofs of his books looked.
+
+## Code blocks
+
+Code blocks are highlighted at build time by Shiki, with colors designed for the theme in light and dark mode and an AA contrast ratio. Every block has a "Copy" button.
+
+### File names
+
+Add `title="..."` after the language to show a file name above the block:
+
+````md
+```js title="greeting.js"
+function greeting(name) {
+  return `Hello, ${name}`;
+}
+```
+````
+
+```js title="greeting.js"
+function greeting(name) {
+  return `Hello, ${name}`;
+}
+```
+
+### Highlighted lines
+
+List line numbers between braces to highlight them. Ranges such as `{1,3-4}` also work:
+
+````md
+```js {2}
+function greeting(name) {
+  return `Hello, ${name}`;
+}
+```
+````
+
+```js {2}
+function greeting(name) {
+  return `Hello, ${name}`;
+}
+```
+
+A line can also be highlighted from inside the code, with a `[!code highlight]` comment that is removed from the output:
+
+```js
+const answer = 42; // [!code highlight]
+```
+
+### Diffs
+
+Mark added and removed lines with `[!code ++]` and `[!code --]` comments. The comments are removed, and the lines are shown in green and red with a `+` or `-` in the margin:
+
+```ts title="config.ts"
+export const SITE = {
+  title: "My blog", // [!code --]
+  title: "Notes in Latin Modern", // [!code ++]
+};
+```
+
+The source of that block is:
+
+````text
+```ts title="config.ts"
+export const SITE = {
+  title: "My blog", // [!code --]
+  title: "Notes in Latin Modern", // [!code ++]
+};
+```
+````
+
+File names, highlighted lines and diffs can be combined in the same block. To change the colors of code, see Chapter 8.
+
+## Images
+
+Markdown images (`![Description](./image.png)`) are centered and scaled down to the width of the text. Put the image next to the post and use a relative path so that Astro optimizes it.

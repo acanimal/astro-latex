@@ -3,9 +3,9 @@ import Base from "../layouts/Base.astro";
 import PostList from "../components/PostList.astro";
 import { SITE } from "../config.ts";
 import { t } from "../i18n.ts";
-import { getFeatured, getRecentItems, postItem } from "../lib/content.ts";
+import { getFeaturedItems, getRecentItems } from "../lib/content.ts";
 
-const featured = (await getFeatured()).map(postItem);
+const featured = await getFeaturedItems();
 const recent = await getRecentItems();
 ---
 

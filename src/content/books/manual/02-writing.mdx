@@ -1,0 +1,135 @@
+---
+title: Writing posts and pages
+description: Where posts and pages live, every frontmatter field they accept, and how drafts, scheduled posts, time zones, tags and URLs work.
+pubDate: 2026-11-01
+---
+
+The theme has two kinds of standalone content. **Posts** are dated entries, listed on the home page, in `/posts/`, on tag pages and in the archive. **Pages** are undated documents, such as an About page, linked from the header. Both are Markdown (`.md`) or MDX (`.mdx`) files with a YAML frontmatter block at the top. Books, the third kind of content, have a chapter of their own (Chapter 6).
+
+## Posts
+
+Create a file in `src/content/posts/`. Only `title` and `pubDate` are required:
+
+```md title="src/content/posts/first-post.md"
+---
+title: My first post
+pubDate: 2026-12-01
+---
+
+The body of the post, in Markdown.
+```
+
+A post with every field looks like this:
+
+```yaml
+---
+title: A note on Fourier series         # required
+description: Shown as the abstract and in search engines.
+pubDate: 2026-10-02                     # required; 2026-10-02T18:30 also works
+updatedDate: 2026-11-01
+author: Ada Lovelace                    # defaults to SITE.author
+tags: [math, analysis]
+featured: false
+draft: false
+timezone: America/Mexico_City           # defaults to SITE.timezone
+hideToc: false
+hideEditPost: false
+ogImage: ./cover.png
+canonicalURL: https://other.site/article
+slug: fourier
+documentclass: article                  # see Chapter 3
+classoptions: [twocolumn]               # see Chapter 3
+---
+```
+
+The rest of this chapter explains each field. The fields of the `letter` class (`address`, `recipient`, `opening`, `closing` and `signature`) are covered in Chapter 3, with the classes.
+
+### Title, description and author
+
+`title` is shown at the top of the post in the style of `\maketitle`, and in lists, the RSS feed, search results and social images.
+
+`description` is optional. In an `article` it is shown as the abstract between the title and the body. It is also the meta description that search engines show, the summary in the RSS feed and the text under featured posts on the home page. A `letter` does not show it.
+
+`author` defaults to `SITE.author`. It appears under the title, in the structured data and in the RSS feed.
+
+### Dates and time zones
+
+`pubDate` is the publication date. Write it as `2026-10-02`, or with a time as `2026-10-02T18:30`. `updatedDate` has the same format and is shown as "Updated on" under the date.
+
+Dates are read as wall-clock time in the post's time zone, which is `SITE.timezone` unless the post sets `timezone` to an IANA time zone name. A post written while travelling can keep its local time:
+
+```yaml
+pubDate: 2026-08-03T18:30
+timezone: America/Mexico_City
+```
+
+Do not write offsets such as `2026-08-03T18:30+02:00`: the YAML parser converts them to UTC before the theme sees them, and the time zone would be lost. Use `timezone` instead. An invalid date or an unknown time zone makes the build fail with a message that names the file and the field.
+
+### Drafts and scheduled posts
+
+A post with `draft: true` is only visible in development (`npm run dev`), where it is marked with a "Draft" badge in lists and on the post itself. It is never published: the production build leaves it out of every page, the feed, the sitemap and the search index.
+
+A post whose `pubDate` is in the future is **scheduled**. It behaves like a draft until the first build after that date and time. The theme is static, so nothing happens on its own when the date arrives: to publish scheduled posts automatically, have your host rebuild the site periodically, for example with a daily deploy hook.
+
+The sample posts include a draft, `draft.md`, and a post scheduled for 2030, `scheduled.md`. Run `npm run dev` to see them.
+
+### Tags and featured posts
+
+`tags` is a list of strings. Each tag gets a page at `/tags/<tag>/` listing its posts, paginated with `POSTS.perPage`, and `/tags/` lists every tag with its number of posts. In the URL, tags are written in lowercase without accents, and spaces become hyphens: `Number theory` becomes `/tags/number-theory/`.
+
+A post with `featured: true` is listed under "Featured" at the top of the home page, with its description. Featured posts are left out of the "Recent" section but appear in `/posts/` like any other post. Books can be featured too, from their `index.md` (see Chapter 6).
+
+### Table of contents
+
+When `FEATURES.toc` is on, a post with at least two `##` sections gets a table of contents after the abstract. It lists the `##`, `###` and `####` headings with their numbers. Set `hideToc: true` to hide it in one post.
+
+### Social image and canonical URL
+
+`ogImage` is the image shown when the post is shared. It accepts three forms:
+
+- a relative path to an image next to the post, such as `./cover.png`, which Astro optimizes;
+- a path inside `public/`, such as `/images/cover.png`;
+- an absolute URL.
+
+Without `ogImage`, the theme generates an image from the title (see Chapter 7).
+
+`canonicalURL` tells search engines that the post was first published somewhere else. It replaces the post's own address in the `<link rel="canonical">` tag, the structured data and the share links.
+
+`hideEditPost: true` hides the "View source" link of this post when `FEATURES.editPost` is enabled (see Chapter 1).
+
+### URLs and folders
+
+A post's URL is its file path without the extension, in lowercase and with hyphens: `src/content/posts/welcome.mdx` is published at `/posts/welcome/`. Posts can be organized in subfolders, which become part of the URL: `src/content/posts/2026/fourier-series.md` is published at [`/posts/2026/fourier-series/`](/posts/2026/fourier-series/).
+
+`slug` replaces the file path in the URL, so you can rename or move a file without breaking links:
+
+```yaml
+slug: fourier            # published at /posts/fourier/
+```
+
+A slug made only of digits, such as a file called `2.md`, would collide with the pages of `/posts/` (`/posts/2/`), so the build fails with a message that asks you to rename the file or set `slug`.
+
+Files whose name starts with `_`, such as `_notes.md`, are ignored, which makes them useful for notes and unfinished ideas that should not even appear as drafts.
+
+### Markdown or MDX
+
+Use `.md` for plain prose. Use `.mdx` when you need components, such as the theorem environments described in Chapter 4. In MDX, the characters `<` and `{` start a component or an expression, so write them inside code or escape them.
+
+## Pages
+
+Pages live in `src/content/pages/`. Each page is published at its file path, without `/posts/`: `src/content/pages/about.md` is published at `/about/`. Every page is linked from the header.
+
+```yaml title="src/content/pages/about.md"
+---
+title: About                 # required; also the label in the navigation
+description: Who writes this blog and how it is made.
+order: 1                     # position in the navigation
+ogImage: /images/about.png
+canonicalURL: https://example.com/about/
+slug: about-me               # published at /about-me/
+---
+```
+
+`order` sets the position of the page in the navigation: lower numbers come first, and pages without `order` go last, sorted by title. `title`, `description`, `ogImage`, `canonicalURL` and `slug` work as in posts.
+
+Pages are not dated, not tagged and not indexed by search. Without a `documentclass` they keep a plain look: a simple title and unnumbered sections, like `\section*` in LaTeX. With one, a page is typeset like a document of that class, by `SITE.author` and without a date. The exception is a letter, which can have a date: set it with `date`, which is read in the site's time zone. Chapter 3 describes the classes.

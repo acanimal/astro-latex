@@ -1,0 +1,110 @@
+---
+title: Books
+description: Books made of chapters - the book and chapter fields, front matter and appendices, numbering, publishing chapters one at a time, and where chapters appear on the site.
+pubDate: 2026-11-01
+---
+
+Some writing is too long for a post: a course, a series of notes, a manual like this one. The theme publishes it as a **book**, in the style of the <LaTeX /> `book` class, with a cover, a table of contents, numbered chapters and appendices. You are reading one: everything this chapter describes can be seen in this manual and in the other example on this site, [A Short Book on Numbers](/books/a-short-book/).
+
+## Structure
+
+A book is a folder in `src/content/books/`. It contains an `index.md` (or `index.mdx`) that describes the book, and one Markdown or MDX file per chapter. This manual looks like this:
+
+```text
+src/content/books/manual/
+├── index.md                     ← the book: title, subtitle, description
+├── 00-preface.md                ← matter: front
+├── 01-configuration.mdx         ← Chapter 1
+├── 02-writing.mdx               ← Chapter 2
+├── ...
+├── 08-customizing.mdx           ← Chapter 8
+└── 09-reference.mdx             ← matter: appendix → Appendix A
+```
+
+The folder name is the book's URL: this book is published at `/books/manual/`. Files whose name starts with `_` are ignored. A folder with chapters but no `index.md` makes the build fail.
+
+## The book
+
+The frontmatter of `index.md` describes the book:
+
+```yaml title="src/content/books/manual/index.md"
+---
+title: The astro-latex Manual                         # required
+subtitle: Every feature and every option of the theme
+author: Ada Lovelace                                  # defaults to SITE.author
+description: The complete documentation of the theme.
+ogImage: ./cover.png
+classoptions: [twocolumn]
+draft: false
+featured: true
+---
+```
+
+`title`, `subtitle` and `author` form the title block of the cover. `description` is shown as the abstract and used as the meta description. The body of `index.md`, if any, goes on the cover between the abstract and the table of contents, as plain prose without section numbers. `ogImage` replaces the generated social image of the cover (Chapter 7).
+
+`classoptions` applies class options to every chapter of the book. With `[twocolumn]`, the body of every chapter is set in two columns when printed, while the chapter heading keeps the full width (see Chapter 3).
+
+`draft: true` makes every chapter a draft, whatever its own `draft` says. Use it to work on a whole book before publishing any of it.
+
+`featured: true` lists the book under "Featured" on the home page, next to featured posts, with its description. Its date there is the date of its most recently published chapter, and featured posts and books are sorted together by date. A featured book only appears once it has a published chapter. This manual is featured, so it is listed on [the home page](/).
+
+## Chapters
+
+Every other file in the folder is a chapter. Chapters accept the same fields as posts, except those that only make sense in a post (`tags`, `featured`, `hideToc`, `documentclass`, `classoptions` and the letter fields), plus `matter`:
+
+```yaml title="src/content/books/manual/06-books.mdx"
+---
+title: Books                         # required
+description: Books made of chapters.
+pubDate: 2026-11-01                  # required
+updatedDate: 2026-12-01
+author: Ada Lovelace                 # defaults to SITE.author
+matter: main                         # front | main (default) | appendix
+draft: false
+timezone: Europe/Madrid              # defaults to SITE.timezone
+slug: books
+hideEditPost: false
+ogImage: ./books.png
+canonicalURL: https://example.com/books/manual/books/
+---
+```
+
+`title`, `description`, `pubDate`, `updatedDate`, `author`, `draft`, `timezone`, `hideEditPost`, `ogImage` and `canonicalURL` work as in posts (Chapter 2). When a chapter has no `description`, its meta description is the book's.
+
+Each chapter page starts with a link back to the book, shows the chapter's label and title in the style of `\chapter`, and ends with links to the previous and next chapters. Chapters have no table of contents of their own: the cover lists the sections of every chapter.
+
+### Front matter, main matter and appendices
+
+`matter` places the chapter in one of the three parts of a book:
+
+- `front` is for a preface, a foreword or an introduction. Front matter is not numbered.
+- `main` is the default, for the chapters themselves, numbered 1, 2, 3.
+- `appendix` is for appendices, labeled A, B, C. A book can have at most 26 appendices.
+
+The reading order is every `front` chapter, then every `main` chapter, then every `appendix`, each group sorted by file name. A numeric prefix such as `01-` is the simplest way to set the order. Two files with the same prefix are sorted alphabetically.
+
+### Numbering
+
+Inside a chapter, `##` sections are numbered N.1, N.2, `###` subsections N.1.1, and `####` headings are not numbered, as with `secnumdepth` set to 2 in a <LaTeX /> book. Theorem-like environments are numbered N.1, N.2 (Chapter 4). In an appendix, N is the letter: this manual's reference is Appendix A, and its sections are A.1, A.2. Front matter has no numbers at all.
+
+Numbers are computed over every chapter of the book, published or not. A chapter keeps its number when an earlier chapter is still a draft or is published later, so links and references to "Chapter 3" stay correct.
+
+### URLs
+
+A chapter's URL is the book's URL followed by its slug. By default, the slug is the file name without the extension and without the numeric prefix: `06-books.mdx` is published at `/books/manual/books/`. Renaming a file to reorder the book therefore keeps its URL as long as the name after the prefix stays the same. Set `slug` to choose another one. Two chapters with the same slug make the build fail.
+
+## Publishing chapters one at a time
+
+Each chapter has its own `pubDate` and `draft`, with the same rules as posts: drafts and chapters with a future date are only visible in development, where they are marked as drafts in the table of contents and in the previous and next links. A book can therefore be published in instalments: write all of it, give each chapter its date, and each one appears on the first build after that date. [A Short Book on Numbers](/books/a-short-book/) has a chapter scheduled for 2027 that shows how this works.
+
+A book appears on the site once it has at least one published chapter. In development, every book and chapter is visible.
+
+## Where books appear
+
+- `/books/` lists every published book, with its author, its number of chapters and its description, most recently updated first. A "Books" link appears in the header only when there is at least one published book.
+- `/books/<book>/` is the cover, with the title block, the abstract, the body of `index.md` and the table of contents.
+- `/books/<book>/<chapter>/` is a chapter.
+
+Published chapters are included in the RSS feed, titled "Book: Chapter", in the search index, where they are shown as "Chapter · Book", and in the sitemap. They get a generated social image with the book's title above the chapter's.
+
+Chapters do not appear in `/posts/`, on tag pages or in the archive. On the home page, they are mixed with posts in the "Recent" section while `POSTS.chaptersInRecent` is `true`, which is the default. Set it to `false` to keep chapters out of the home page. Individual chapters never appear under "Featured", but a whole book does when its `index.md` sets `featured: true`.
