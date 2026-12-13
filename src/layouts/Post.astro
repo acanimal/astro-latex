@@ -35,6 +35,7 @@ const showToc = FEATURES.toc && !post.data.hideToc;
   updatedDate={updatedDate}
   tags={tags}
   noindex={isUnpublished(post)}
+  head={{ kind: "document", title }}
 >
   <Document
     class="post"

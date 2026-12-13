@@ -1,51 +1,53 @@
 ---
-import { FEATURES, SITE } from "../config.ts";
-import { t } from "../i18n.ts";
-import { getPages, getPublishedBooks } from "../lib/content.ts";
-import ThemeToggle from "./ThemeToggle.astro";
+import { SITE } from "../config.ts";
+import SiteNav from "./SiteNav.astro";
 
-const pages = await getPages();
-const hasBooks = (await getPublishedBooks()).length > 0;
-const path = Astro.url.pathname.replace(/\/?$/, "/");
+/**
+ * Running head, as `fancyhdr` sets it: a left and a right mark on one line
+ * over a rule as wide as the text block. The left mark names the document
+ * the reader is in.
+ *
+ * - `default`: site title | navigation
+ * - `document`: document title (a post, a book) | navigation
+ * - `chapter`: book title, linked to the book | chapter title (no
+ *   navigation, like `book`)
+ *
+ * Titles repeated by the document heading right below are hidden from
+ * assistive technology, so they are not announced twice.
+ */
+export type RunningHead =
+  | { kind: "default" }
+  | { kind: "document"; title: string }
+  | { kind: "chapter"; book: { title: string; href: string }; title: string };
 
-const links = [
-  { href: "/posts/", label: t("nav.posts") },
-  ...(hasBooks ? [{ href: "/books/", label: t("nav.books") }] : []),
-  { href: "/tags/", label: t("nav.tags") },
-  ...(FEATURES.archives
-    ? [{ href: "/archives/", label: t("nav.archives") }]
-    : []),
-  ...pages.map((p) => ({ href: `/${p.id}/`, label: p.data.title })),
-  ...(FEATURES.search ? [{ href: "/search/", label: t("nav.search") }] : []),
-];
+export interface Props {
+  head: RunningHead;
+}
 
-const isCurrent = (href: string) =>
-  path === href || (href !== "/" && path.startsWith(href));
+const { head } = Astro.props;
 ---
 
-<header class="site-header">
-  <div class="page">
-    <a class="site-title" href="/">
-      {SITE.title}
-    </a>
-    <nav class="site-nav" aria-label={t("nav.label")}>
-      <ul>
-        {links.map((link) => (
-          <li>
-            <a
-              href={link.href}
-              aria-current={isCurrent(link.href) ? "page" : undefined}
-            >
-              {link.label}
-            </a>
-          </li>
-        ))}
-        {FEATURES.themeToggle && (
-          <li>
-            <ThemeToggle />
-          </li>
-        )}
-      </ul>
-    </nav>
+<header class={`site-header site-header--${head.kind}`}>
+  <div class="page running-head">
+    {head.kind === "document" ? (
+      <span class="head-mark head-mark--left" aria-hidden="true">
+        {head.title}
+      </span>
+    ) : head.kind === "chapter" ? (
+      <a class="head-mark head-mark--left" href={head.book.href}>
+        {head.book.title}
+      </a>
+    ) : (
+      <a class="head-mark head-mark--left site-title" href="/">
+        {SITE.title}
+      </a>
+    )}
+    {head.kind === "chapter" ? (
+      <span class="head-mark head-mark--right" aria-hidden="true">
+        {head.title}
+      </span>
+    ) : (
+      <SiteNav variant="head" />
+    )}
   </div>
 </header>

@@ -1,12 +1,46 @@
 ---
-import { SITE, SOCIALS } from "../config.ts";
+import { FEATURES, SITE, SOCIALS } from "../config.ts";
 import { t } from "../i18n.ts";
+import { isCurrent, secondaryLinks } from "../lib/nav.ts";
+import ThemeChooser from "./ThemeChooser.astro";
 
 const year = new Date().getFullYear();
+
+// Indexes that would be back matter in a book: tags and archives.
+const links = [
+  { href: "/", label: SITE.title },
+  ...secondaryLinks({
+    labels: {
+      posts: t("nav.posts"),
+      books: t("nav.books"),
+      tags: t("nav.tags"),
+      archives: t("nav.archives"),
+      search: t("nav.search"),
+    },
+    archives: FEATURES.archives,
+  }),
+];
 ---
 
 <footer class="site-footer">
   <div class="page">
+    <nav class="footer-nav" aria-label={t("footer.nav")}>
+      <ul>
+        {links.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              aria-current={
+                isCurrent(Astro.url.pathname, link.href) ? "page" : undefined
+              }
+            >
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    {FEATURES.themeToggle && <ThemeChooser />}
     {SOCIALS.length > 0 && (
       <nav aria-label={t("footer.socials")}>
         <ul>

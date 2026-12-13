@@ -4,6 +4,7 @@ An [Astro](https://astro.build) 7 theme for a personal blog that reads like a do
 
 - **Typography**: self-hosted Latin Modern, justified text with hyphenation, indented paragraphs and numbered sections.
 - **Post header**: `\maketitle`-style title, abstract and a table of contents with dot leaders.
+- **Running head**: a `fancyhdr`-style head over a rule as wide as the text, showing the post, book or chapter title where it applies; tags, archives and the theme chooser live in the footer.
 - **Document classes**: each post or page can declare `article`, `report` (chapters and a title page) or `letter`, plus a `twocolumn` option for printing.
 - **Books**: `book`-style collections of chapters with a preface, numbered chapters and appendices, a cover with a table of contents, and chapters published one at a time.
 - **Math**: KaTeX formulas and Theorem, Lemma, Definition, Proof… environments with automatic numbering.
@@ -118,7 +119,7 @@ Everything is configured in `src/config.ts`. See [Chapter 1](src/content/books/m
 | `FEATURES.editPost.enabled` | `false`                 | "View source" link, built from `FEATURES.editPost.url`  |
 | `FEATURES.backButton`       | `true`                  | "Back" link at the top of each post                     |
 | `FEATURES.toc`              | `true`                  | Table of contents in posts                              |
-| `FEATURES.themeToggle`      | `true`                  | Theme toggle: auto, light, sepia, dark                  |
+| `FEATURES.themeToggle`      | `true`                  | Theme chooser in the footer: auto, light, sepia, dark   |
 | `FEATURES.defaultTheme`     | `"auto"`                | Theme before the reader chooses; `"auto"` = system      |
 | `SOCIALS`                   | two examples            | Profiles in the footer                                  |
 | `SHARE_LINKS`               | three examples          | Share links under each post, with `{url}` and `{title}` |
@@ -128,7 +129,7 @@ A disabled feature disappears completely: no routes, links, sitemap entries or a
 ## Writing at a glance
 
 - **Posts**: `.md`/`.mdx` files in `src/content/posts/`, published at `/posts/<path>/`. Only `title` and `pubDate` are required. See [Chapter 2](src/content/books/manual/02-writing.mdx).
-- **Pages**: files in `src/content/pages/`, published at `/<path>/` and linked from the header. See [Chapter 2](src/content/books/manual/02-writing.mdx).
+- **Pages**: files in `src/content/pages/`, published at `/<path>/` and linked from the navigation. See [Chapter 2](src/content/books/manual/02-writing.mdx).
 - **Document classes**: `documentclass: article | report | letter` and `classoptions: [twocolumn]`. See [Chapter 3](src/content/books/manual/03-document-classes.mdx).
 - **Math and theorems**: `$…$`, `$$…$$` and `<Theorem>`, `<Proof>`… in MDX. See [Chapter 4](src/content/books/manual/04-math-and-theorems.mdx).
 - **Books**: a folder in `src/content/books/` with an `index.md` and one file per chapter. Set `featured: true` in `index.md` to list the book under "Featured" on the home page. See [Chapter 6](src/content/books/manual/06-books.mdx).

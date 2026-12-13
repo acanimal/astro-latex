@@ -2,7 +2,7 @@
 import "katex/dist/katex.min.css";
 import "../styles/fonts.css";
 import "../styles/latex.css";
-import Header from "../components/Header.astro";
+import Header, { type RunningHead } from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import { FEATURES, SITE } from "../config.ts";
 import { t } from "../i18n.ts";
@@ -21,6 +21,11 @@ export interface Props {
   noindex?: boolean;
   /** Structured data that replaces the default `BlogPosting` of articles. */
   jsonLd?: Record<string, unknown>;
+  /**
+   * Running head marks (see `Header`). `false` omits the head, as on the
+   * \maketitle page.
+   */
+  head?: RunningHead | false;
 }
 
 const {
@@ -35,6 +40,7 @@ const {
   tags = [],
   noindex = false,
   jsonLd: customJsonLd,
+  head = { kind: "default" },
 } = Astro.props;
 
 const fullTitle = title ? `${title} · ${SITE.title}` : SITE.title;
@@ -165,7 +171,7 @@ const THEME_SCRIPT = `try {
     <a class="skip-link" href="#main">
       {t("nav.skip")}
     </a>
-    <Header />
+    {head && <Header head={head} />}
     <main id="main" tabindex="-1">
       <div class="page">
         <slot />

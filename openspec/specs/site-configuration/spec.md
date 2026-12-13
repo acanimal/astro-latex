@@ -11,7 +11,7 @@ Los datos del sitio (URL, título, autor, descripción, idioma, zona horaria, im
 
 #### Scenario: Cambiar el título
 - **WHEN** se cambia el título en la configuración y se reconstruye
-- **THEN** el nuevo título aparece en la cabecera, en `<title>`, en el RSS y en las imágenes sociales
+- **THEN** el nuevo título aparece como título de la portada, en la cabecera corrida de las páginas interiores que muestran el nombre del sitio, en `<title>`, en el RSS y en las imágenes sociales
 
 #### Scenario: Valor inválido
 - **WHEN** se asigna un tipo incorrecto a una opción (por ejemplo, texto en posts por página)

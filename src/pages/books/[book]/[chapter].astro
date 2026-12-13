@@ -47,6 +47,8 @@ const url =
 const fullTitle = `${title} · ${book.data.title}`;
 const ogImage = bookOgImage(book.id, chapter.slug, chapter.data.ogImage);
 const draft = isUnpublished(chapter);
+// Running head mark, as `\chaptermark` sets it: "3. Title" or "A. Title".
+const headMark = chapter.label ? `${chapter.label}. ${title}` : title;
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -82,6 +84,11 @@ const jsonLd = {
   updatedDate={updatedDate}
   noindex={draft}
   jsonLd={jsonLd}
+  head={{
+    kind: "chapter",
+    book: { title: book.data.title, href: `/books/${book.id}/` },
+    title: headMark,
+  }}
 >
   <Document
     class="post chapter"

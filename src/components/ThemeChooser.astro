@@ -1,0 +1,116 @@
+---
+import { FEATURES } from "../config.ts";
+import { t } from "../i18n.ts";
+
+/**
+ * Theme chooser for the footer: one button per choice, the current one with
+ * `aria-pressed="true"`. Hidden without JavaScript, where the configured
+ * default theme applies.
+ */
+const defaultTheme = FEATURES.defaultTheme;
+const fixed = defaultTheme !== "auto";
+
+const choices = [
+  {
+    value: "auto",
+    label: fixed ? t("theme.default") : t("theme.auto"),
+    // With a fixed default, the accessible name says which theme it is.
+    ariaLabel: fixed
+      ? t("theme.defaultNamed", { theme: t(`theme.${defaultTheme}`) })
+      : undefined,
+  },
+  { value: "light", label: t("theme.light") },
+  { value: "sepia", label: t("theme.sepia") },
+  { value: "dark", label: t("theme.dark") },
+] as const;
+---
+
+<div
+  class="theme-chooser"
+  role="group"
+  aria-label={t("theme.group")}
+  data-default-theme={defaultTheme}
+  hidden
+>
+  <span class="theme-chooser-label" aria-hidden="true">
+    {t("theme.group")}:
+  </span>
+  {choices.map((c) => (
+    <button
+      type="button"
+      data-choice={c.value}
+      aria-pressed="false"
+      aria-label={"ariaLabel" in c ? c.ariaLabel : undefined}
+    >
+      {c.label}
+    </button>
+  ))}
+</div>
+
+<script>
+  type Choice = "auto" | "light" | "sepia" | "dark";
+  const CHOICES: Choice[] = ["auto", "light", "sepia", "dark"];
+
+  const root = document.documentElement;
+  const systemDark = matchMedia("(prefers-color-scheme: dark)");
+
+  for (const group of document.querySelectorAll<HTMLElement>(
+    ".theme-chooser",
+  )) {
+    /** The site's default theme, used while the reader has not chosen one. */
+    const defaultTheme = (group.dataset.defaultTheme ?? "auto") as Choice;
+    const buttons = [
+      ...group.querySelectorAll<HTMLButtonElement>("button[data-choice]"),
+    ];
+
+    /** The reader's choice; "auto" when none was applied (e.g. no storage). */
+    const currentChoice = (): Choice => {
+      const choice = root.dataset.themeChoice as Choice | undefined;
+      return choice && CHOICES.includes(choice) ? choice : "auto";
+    };
+
+    /**
+     * Applies a choice. "auto" means the site's default theme, resolved from
+     * the system preference when that default is "auto" too.
+     */
+    const apply = (choice: Choice) => {
+      const theme = choice === "auto" ? defaultTheme : choice;
+      root.dataset.themeChoice = choice;
+      root.dataset.theme =
+        theme === "auto" ? (systemDark.matches ? "dark" : "light") : theme;
+    };
+
+    const render = () => {
+      const choice = currentChoice();
+      for (const button of buttons) {
+        button.setAttribute(
+          "aria-pressed",
+          String(button.dataset.choice === choice),
+        );
+      }
+    };
+
+    for (const button of buttons) {
+      button.addEventListener("click", () => {
+        const choice = button.dataset.choice as Choice;
+        apply(choice);
+        try {
+          if (choice === "auto") localStorage.removeItem("theme");
+          else localStorage.setItem("theme", choice);
+        } catch {
+          /* ignore */
+        }
+        render();
+      });
+    }
+
+    // In auto with an "auto" default, follow the system while the page is open.
+    systemDark.addEventListener("change", () => {
+      if (currentChoice() === "auto" && defaultTheme === "auto") apply("auto");
+    });
+
+    group.hidden = false;
+    apply(currentChoice());
+    render();
+  }
+</script>

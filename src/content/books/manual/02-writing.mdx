@@ -4,7 +4,7 @@ description: Where posts and pages live, every frontmatter field they accept, an
 pubDate: 2026-11-01
 ---
 
-The theme has two kinds of standalone content. **Posts** are dated entries, listed on the home page, in `/posts/`, on tag pages and in the archive. **Pages** are undated documents, such as an About page, linked from the header. Both are Markdown (`.md`) or MDX (`.mdx`) files with a YAML frontmatter block at the top. Books, the third kind of content, have a chapter of their own (Chapter 6).
+The theme has two kinds of standalone content. **Posts** are dated entries, listed on the home page, in `/posts/`, on tag pages and in the archive. **Pages** are undated documents, such as an About page, linked from the navigation. Both are Markdown (`.md`) or MDX (`.mdx`) files with a YAML frontmatter block at the top. Books, the third kind of content, have a chapter of their own (Chapter 6).
 
 ## Posts
 
@@ -117,7 +117,7 @@ Use `.md` for plain prose. Use `.mdx` when you need components, such as the theo
 
 ## Pages
 
-Pages live in `src/content/pages/`. Each page is published at its file path, without `/posts/`: `src/content/pages/about.md` is published at `/about/`. Every page is linked from the header.
+Pages live in `src/content/pages/`. Each page is published at its file path, without `/posts/`: `src/content/pages/about.md` is published at `/about/`. Every page is linked from the navigation (Chapter 8).
 
 ```yaml title="src/content/pages/about.md"
 ---

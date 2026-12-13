@@ -16,24 +16,6 @@ En la primera visita, si el tema por defecto configurado es automático, el siti
 #### Scenario: Tema por defecto fijo
 - **WHEN** el tema por defecto es claro y un lector sin preferencia guardada visita el sitio con el sistema en oscuro
 - **THEN** la página se muestra en modo claro
-### Requirement: Selector de modo persistente
-Cuando el selector está activado en la configuración, la cabecera SHALL incluir un control accesible por teclado que recorre, en este orden, el estado por defecto, claro, sepia y oscuro, y vuelve al estado por defecto. El estado por defecto MUST llamarse «automático» si el tema por defecto es automático y «por defecto» en otro caso, y su nombre accesible MUST indicar entonces qué tema es. El control MUST mostrar el estado actual y su nombre accesible MUST indicar el estado actual y el siguiente. Una elección explícita (claro, sepia u oscuro) MUST recordarse entre visitas y prevalecer sobre la preferencia del sistema y el tema por defecto.
-
-#### Scenario: Cambio manual recordado
-- **WHEN** el lector cambia a modo claro y recarga la página
-- **THEN** la página se muestra en modo claro aunque el sistema prefiera el oscuro
-
-#### Scenario: Recorrido completo
-- **WHEN** un lector en estado automático activa el selector cuatro veces con el teclado
-- **THEN** pasa por claro, sepia y oscuro, vuelve a automático, y en cada paso la etiqueta visible muestra el estado actual
-
-#### Scenario: Sepia recordado
-- **WHEN** el lector elige sepia y abre otra página del sitio
-- **THEN** la nueva página se muestra en sepia
-
-#### Scenario: Paso por defecto con tema fijo
-- **WHEN** el tema por defecto es sepia y un lector sin preferencia guardada mira el selector
-- **THEN** la etiqueta visible dice «por defecto», el nombre accesible indica que es sepia y el siguiente paso es claro
 ### Requirement: Sin parpadeo al cargar
 La página MUST pintarse desde el primer fotograma en el tema que corresponda (claro, sepia u oscuro), sin mostrar brevemente otro tema.
 
@@ -105,3 +87,32 @@ La configuración SHALL ofrecer un tema por defecto con los valores automático,
 #### Scenario: Valor inválido
 - **WHEN** se asigna al tema por defecto un valor que no es automático, claro, sepia ni oscuro
 - **THEN** la comprobación de tipos del proyecto falla
+
+### Requirement: Selector de tema en el pie
+Cuando el selector está activado en la configuración, el pie SHALL incluir un grupo de opciones con nombre accesible y manejable con el teclado, que permite elegir directamente el estado por defecto, claro, sepia u oscuro. La opción actual MUST marcarse visualmente y para tecnologías de asistencia.
+
+#### Scenario: Elección directa
+- **WHEN** un lector en estado automático elige oscuro en el pie con el teclado
+- **THEN** la página pasa a oscuro sin pasar por claro ni sepia, y la opción oscuro queda marcada como actual
+
+#### Scenario: Fuera de la cabecera
+- **WHEN** se visita cualquier página con el selector activado
+- **THEN** la cabecera y la navegación principal no contienen el selector de tema
+
+### Requirement: Nombre del estado por defecto
+En el selector, el estado por defecto MUST llamarse «automático» si el tema por defecto es automático y «por defecto» en otro caso, y su nombre accesible MUST indicar entonces qué tema es.
+
+#### Scenario: Opción por defecto con tema fijo
+- **WHEN** el tema por defecto es sepia y un lector sin preferencia guardada mira el selector
+- **THEN** la opción por defecto se llama «por defecto», su nombre accesible indica que es sepia y es la opción marcada como actual
+
+### Requirement: Elección de tema recordada
+Una elección explícita (claro, sepia u oscuro) MUST recordarse entre visitas y prevalecer sobre la preferencia del sistema y el tema por defecto.
+
+#### Scenario: Cambio manual recordado
+- **WHEN** el lector cambia a modo claro y recarga la página
+- **THEN** la página se muestra en modo claro aunque el sistema prefiera el oscuro
+
+#### Scenario: Sepia recordado
+- **WHEN** el lector elige sepia y abre otra página del sitio
+- **THEN** la nueva página se muestra en sepia

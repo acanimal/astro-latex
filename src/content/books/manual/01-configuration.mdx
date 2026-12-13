@@ -28,7 +28,7 @@ export const SITE = {
 
 `url` is the public address of the site, without a trailing slash. It is used to build canonical URLs, the sitemap, the RSS feed and the absolute addresses of social images, so change it before your first deployment.
 
-`title` appears in the header, in the `<title>` of every page (after the page's own title, as in "Configuration · Notes in Latin Modern"), in the RSS feed and on the generated social images. `description` is the abstract on the home page and the meta description of pages that have none of their own.
+`title` is the title of the home page and the left mark of the running head on most other pages. It also appears in the `<title>` of every page (after the page's own title, as in "Configuration · Notes in Latin Modern"), in the RSS feed and on the generated social images. `description` is the abstract on the home page and the meta description of pages that have none of their own.
 
 `author` is the default author of every post, page and book. A post, chapter or book can override it with its own `author` field. It also appears in the footer's copyright line.
 
@@ -81,9 +81,9 @@ export const FEATURES = {
 } satisfies FeaturesConfig;
 ```
 
-`search` adds the `/search/` page and a "Search" link in the header, and makes `npm run build` generate a Pagefind index. See Chapter 7.
+`search` adds the `/search/` page and a "Search" link in the navigation, and makes `npm run build` generate a Pagefind index. See Chapter 7.
 
-`archives` adds the `/archives/` page, which lists every published post grouped by year and month, and an "Archives" link in the header.
+`archives` adds the `/archives/` page, which lists every published post grouped by year and month, and an "Archives" link in the footer.
 
 `dynamicOgImage` generates a social image for every post, book and chapter that has no `ogImage` of its own. With it off, those pages use the site's default image. See Chapter 7.
 
@@ -102,9 +102,9 @@ The link of this chapter would then point to `https://github.com/user/blog/edit/
 
 `toc` shows a table of contents, with dot leaders and section numbers, at the top of every post that has at least two top-level sections. A post can hide its own with `hideToc: true`. Book chapters do not have one: the book's cover lists the sections of every chapter instead.
 
-`themeToggle` adds a button to the header that cycles through the auto, light, sepia and dark themes, and remembers the choice. With it off, the site follows the reader's system preference with the light and dark themes. See Chapter 8.
+`themeToggle` adds a theme chooser to the footer, with the auto, light, sepia and dark themes, and remembers the choice. With it off, the site follows the reader's system preference with the light and dark themes. See Chapter 8.
 
-`defaultTheme` is the theme of readers who have not chosen one. With `"auto"`, the default, it is light or dark according to the reader's system preference. With `"light"`, `"sepia"` or `"dark"`, every reader starts in that theme whatever their system prefers, also without JavaScript or with `themeToggle` off. A reader's own choice with the toggle still takes precedence. See Chapter 8.
+`defaultTheme` is the theme of readers who have not chosen one. With `"auto"`, the default, it is light or dark according to the reader's system preference. With `"light"`, `"sepia"` or `"dark"`, every reader starts in that theme whatever their system prefers, also without JavaScript or with `themeToggle` off. A reader's own choice with the chooser still takes precedence. See Chapter 8.
 
 ## Social profiles
 
@@ -117,7 +117,7 @@ export const SOCIALS: SocialLink[] = [
 ];
 ```
 
-Each entry has a `name`, the text of the link, and a `url`. Links are marked `rel="me"`, which lets services such as Mastodon verify that the site is yours. With an empty list, the footer shows only the copyright line.
+Each entry has a `name`, the text of the link, and a `url`. Links are marked `rel="me"`, which lets services such as Mastodon verify that the site is yours. With an empty list, the footer shows no profiles or RSS link.
 
 ## Share links
 

@@ -178,32 +178,71 @@ hr {
 
 /* ---------- Site header and footer ---------- */
 
+/*
+ * Running head (fancyhdr): left and right marks on one line, \small, over a
+ * rule as wide as the text block (\headrule spans \textwidth, not the page).
+ */
 .site-header {
-  border-bottom: 0.4pt solid var(--rule);
-  padding-block: 1rem 0.6rem;
+  padding-top: 1rem;
 }
-.site-header .page {
-  display: flex;
-  flex-wrap: wrap;
+.running-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 0.25rem 1.25rem;
+  column-gap: 1.5rem;
+  row-gap: 0.15rem;
+  line-height: 1.3;
+}
+/* The rule spans every column, so it matches the content box of `.page`. */
+.running-head::after {
+  content: "";
+  grid-column: 1 / -1;
+  margin-top: 0.45rem;
+  border-top: 0.4pt solid var(--rule);
+}
+/* \small on the marks only: `.page` sizes its measure in em. */
+.running-head > * {
+  font-size: 0.85rem;
+}
+.head-mark {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ink);
+}
+/* The left mark names the document (post, book) in italic. */
+.site-header--document .head-mark--left,
+.site-header--chapter .head-mark--left {
+  font-style: italic;
+  padding-inline-end: 0.15em; /* keep the italic overhang from being clipped */
+}
+a.head-mark:hover {
+  text-decoration: none;
+  color: var(--link);
+}
+/* A chapter's right mark can be long: the book title keeps its width. */
+.site-header--chapter .running-head {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.site-header--chapter .head-mark--right {
+  text-align: right;
 }
 .site-title {
   font-family: var(--font-caps);
-  font-size: 1.2rem;
-  color: var(--ink);
   letter-spacing: 0.04em;
   text-transform: lowercase;
 }
 .site-title:hover {
   text-decoration: none;
+  color: var(--link);
 }
+
 .site-nav ul {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.2rem 1rem;
+  gap: 0.15rem 0.9rem;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -214,33 +253,73 @@ hr {
   color: var(--ink);
   letter-spacing: 0.03em;
 }
+/* Hover shifts colour; only the current section is underlined. */
+.site-nav a:hover {
+  text-decoration: none;
+  color: var(--link);
+}
 .site-nav a[aria-current="page"] {
   text-decoration: underline;
-  text-underline-offset: 0.2em;
-  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 0.1em;
+}
+.site-nav a[aria-current="page"]:hover {
+  color: var(--ink);
 }
 
-.theme-toggle {
-  font: inherit;
-  font-family: var(--font-caps);
-  text-transform: lowercase;
-  color: var(--ink);
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-  letter-spacing: 0.03em;
+/* Home page: the navigation is a centred line under the \maketitle title. */
+.home-title {
+  margin-top: 2.5rem;
+  margin-bottom: 0.6rem;
 }
-.theme-toggle[hidden] {
-  display: none;
+.site-nav--title {
+  margin-bottom: 2rem;
+  font-size: 0.85rem;
+}
+.site-nav--title ul {
+  justify-content: center;
+  gap: 0.3rem 0;
+}
+.site-nav--title li + li::before {
+  content: "\00b7";
+  padding-inline: 0.6em;
+  color: var(--muted);
+}
+
+/* On narrow screens the marks stack on purpose, flush left with the text. */
+@media (max-width: 40em) {
+  .running-head,
+  .site-header--chapter .running-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .site-header--chapter .head-mark--right {
+    text-align: left;
+  }
+  /* Comfortable touch targets for every navigation line. */
+  .site-nav a,
+  .footer-nav a,
+  .site-footer nav a,
+  .theme-chooser button {
+    display: inline-block;
+    padding-block: 0.3em;
+  }
 }
 
 .site-footer {
-  border-top: 0.4pt solid var(--rule);
-  padding-block: 1rem 2rem;
+  padding-block: 0 2rem;
   color: var(--muted);
-  font-size: 0.85rem;
   text-align: center;
+}
+/* \small on the content only: `.page` sizes its measure in em. */
+.site-footer .page > * {
+  font-size: 0.85rem;
+}
+/* Like the running head, the rule spans the text block only. */
+.site-footer .page::before {
+  content: "";
+  display: block;
+  border-top: 0.4pt solid var(--rule);
+  margin-bottom: 1rem;
 }
 .site-footer ul {
   list-style: none;
@@ -253,6 +332,55 @@ hr {
 }
 .site-footer p {
   margin: 0.2rem 0;
+}
+/* Same link idiom as the running head: hover shifts colour, current is underlined. */
+.footer-nav a {
+  font-family: var(--font-caps);
+  text-transform: lowercase;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+}
+.footer-nav a:hover {
+  text-decoration: none;
+  color: var(--link);
+}
+.footer-nav a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 0.1em;
+}
+.footer-nav a[aria-current="page"]:hover {
+  color: var(--ink);
+}
+
+/* Theme chooser: a line of choices, the current one in ink and underlined. */
+.theme-chooser {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.2rem 0.9rem;
+  margin: 0 0 0.4rem;
+}
+.theme-chooser[hidden] {
+  display: none;
+}
+.theme-chooser button {
+  font: inherit;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  padding: 0.15em 0;
+  cursor: pointer;
+}
+.theme-chooser button:hover {
+  color: var(--link);
+}
+.theme-chooser button[aria-pressed="true"] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 0.1em;
 }
 
 /* ---------- Text composition ---------- */
@@ -1179,7 +1307,6 @@ pre {
 
 @media print {
   .site-header nav,
-  .theme-toggle,
   .copy-button,
   .post-nav-top,
   .post-footer,

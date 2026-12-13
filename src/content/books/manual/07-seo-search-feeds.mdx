@@ -59,7 +59,7 @@ The feed at `/rss.xml` includes every published post and book chapter, newest fi
 
 ## Search
 
-With `FEATURES.search` on, the site has a search page at `/search/`, linked from the header. Search is static: `npm run build` creates an index with [Pagefind](https://pagefind.app) after building the site, and the browser downloads only the small parts of the index that a query needs. No server or external service is involved.
+With `FEATURES.search` on, the site has a search page at `/search/`, linked from the navigation. Search is static: `npm run build` creates an index with [Pagefind](https://pagefind.app) after building the site, and the browser downloads only the small parts of the index that a query needs. No server or external service is involved.
 
 Only the body of published posts and book chapters is indexed. Chapters appear in the results as "Chapter · Book". Pages, book covers, lists, tables of contents and navigation are left out, so results point to actual content.
 
@@ -75,7 +75,7 @@ Search needs JavaScript. Without it, the page says so.
 
 ## Archive
 
-With `FEATURES.archives` on, `/archives/` lists every published post, grouped by year and month, newest first, and an "Archives" link appears in the header. Book chapters are not included: they are listed in their book.
+With `FEATURES.archives` on, `/archives/` lists every published post, grouped by year and month, newest first, and an "Archives" link appears in the footer. Book chapters are not included: they are listed in their book.
 
 ## Tags
 

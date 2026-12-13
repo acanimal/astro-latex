@@ -1,0 +1,46 @@
+---
+import { FEATURES } from "../config.ts";
+import { t } from "../i18n.ts";
+import { getPages, getPublishedBooks } from "../lib/content.ts";
+import { isCurrent, primaryLinks } from "../lib/nav.ts";
+
+/**
+ * Primary site navigation. `head` is the right mark of the running head;
+ * `title` sits under the home page title, centred, like a \maketitle line.
+ */
+export interface Props {
+  variant?: "head" | "title";
+}
+
+const { variant = "head" } = Astro.props;
+
+const links = primaryLinks({
+  labels: {
+    posts: t("nav.posts"),
+    books: t("nav.books"),
+    tags: t("nav.tags"),
+    archives: t("nav.archives"),
+    search: t("nav.search"),
+  },
+  hasBooks: (await getPublishedBooks()).length > 0,
+  pages: (await getPages()).map((p) => ({ id: p.id, title: p.data.title })),
+  search: FEATURES.search,
+});
+---
+
+<nav class={`site-nav site-nav--${variant}`} aria-label={t("nav.label")}>
+  <ul>
+    {links.map((link) => (
+      <li>
+        <a
+          href={link.href}
+          aria-current={
+            isCurrent(Astro.url.pathname, link.href) ? "page" : undefined
+          }
+        >
+          {link.label}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>

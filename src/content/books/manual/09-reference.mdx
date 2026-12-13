@@ -16,7 +16,7 @@ All configuration lives in `src/config.ts`. Type checking (`npm run check`, whic
 | Option | Type | Default | Description | Chapter |
 | --- | --- | --- | --- | --- |
 | `url` | string | `"https://example.com"` | Public URL of the site, without a trailing slash. | 1 |
-| `title` | string | `"Notes in Latin Modern"` | Site title: header, `<title>`, RSS feed, social images. | 1 |
+| `title` | string | `"Notes in Latin Modern"` | Site title: home page title, running head, `<title>`, RSS feed, social images. | 1 |
 | `author` | string | `"Ada Lovelace"` | Default author of posts, pages and books. | 1 |
 | `description` | string | sample text | Home page abstract and default meta description. | 1 |
 | `locale` | `"en"` or `"es"` | `"en"` | Language of the interface and of the document. | 1, 8 |
@@ -38,13 +38,13 @@ All configuration lives in `src/config.ts`. Type checking (`npm run check`, whic
 | Option | Type | Default | Description | Chapter |
 | --- | --- | --- | --- | --- |
 | `search` | boolean | `true` | `/search/` page and Pagefind index. | 1, 7 |
-| `archives` | boolean | `true` | `/archives/` page, grouped by year and month. | 1, 7 |
+| `archives` | boolean | `true` | `/archives/` page, grouped by year and month, linked from the footer. | 1, 7 |
 | `dynamicOgImage` | boolean | `true` | Generated social image for each post, book and chapter. | 1, 7 |
 | `editPost.enabled` | boolean | `false` | "View source" link at the end of posts and chapters. | 1 |
 | `editPost.url` | string | GitHub example | Base URL that the source file path is appended to. | 1 |
 | `backButton` | boolean | `true` | "Back" link at the top of each post. | 1, 8 |
 | `toc` | boolean | `true` | Table of contents in posts with two or more sections. | 1, 8 |
-| `themeToggle` | boolean | `true` | Theme toggle in the header: auto, light, sepia and dark. | 1, 8 |
+| `themeToggle` | boolean | `true` | Theme chooser in the footer: auto, light, sepia and dark. | 1, 8 |
 | `defaultTheme` | `"auto"` \| `"light"` \| `"sepia"` \| `"dark"` | `"auto"` | Theme for readers who have not chosen one; `"auto"` follows the system. | 1, 8 |
 
 ### Profiles and sharing: `SOCIALS` and `SHARE_LINKS`
