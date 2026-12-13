@@ -1,0 +1,37 @@
+---
+import Base from "../layouts/Base.astro";
+import { formatMonth, t } from "../i18n.ts";
+import { getPublishedPosts } from "../lib/content.ts";
+import { groupByYearMonth, isUnpublished } from "../lib/posts.ts";
+
+const years = groupByYearMonth(await getPublishedPosts());
+const monthName = (year: number, month: number) =>
+  formatMonth(new Date(Date.UTC(year, month - 1, 15)), "UTC");
+---
+
+<Base title={t("archives.title")}>
+  <h1 class="page-title">{t("archives.title")}</h1>
+  {years.map((y) => (
+    <section aria-labelledby={`y${y.year}`}>
+      <h2 class="archive-year" id={`y${y.year}`}>
+        {y.year}
+      </h2>
+      {y.months.map((m) => (
+        <>
+          <h3 class="archive-month">{monthName(y.year, m.month)}</h3>
+          <ul class="archive-list">
+            {m.posts.map(({ post, day }) => (
+              <li>
+                <span class="day">{day}</span>
+                <span>
+                  <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+                  {isUnpublished(post) && <em> ({t("post.draft")})</em>}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      ))}
+    </section>
+  ))}
+</Base>

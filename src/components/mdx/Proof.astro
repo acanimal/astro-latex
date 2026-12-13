@@ -1,0 +1,31 @@
+---
+import { t } from "../../i18n.ts";
+
+export interface Props {
+  /** Custom heading instead of the default "Proof" label. */
+  title?: string;
+}
+
+const { title } = Astro.props;
+
+const escape = (s: string) =>
+  s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+const head = `<span class="proof-head">${escape(title ?? t("env.proof"))}.</span>`;
+const qed = `<span class="qed" aria-hidden="true">∎</span>`;
+
+let html = (await Astro.slots.render("default")).trim();
+html = /^<p[\s>]/.test(html)
+  ? html.replace(/^<p([^>]*)>/, `<p$1>${head}`)
+  : `<p>${head}${html}</p>`;
+// ∎ at the end of the last line, right-aligned.
+html = html.endsWith("</p>")
+  ? `${html.slice(0, -4)}${qed}</p>`
+  : `${html}<p>${qed}</p>`;
+---
+
+<div class="proof" set:html={html} />

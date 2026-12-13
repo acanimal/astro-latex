@@ -1,0 +1,157 @@
+---
+import "katex/dist/katex.min.css";
+import "../styles/fonts.css";
+import "../styles/latex.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { FEATURES, SITE } from "../config.ts";
+import { t } from "../i18n.ts";
+import { absoluteUrl, defaultOgImage } from "../lib/seo.ts";
+
+export interface Props {
+  title?: string;
+  description?: string;
+  canonicalURL?: string;
+  ogImage?: string;
+  type?: "website" | "article";
+  author?: string;
+  pubDate?: Date;
+  updatedDate?: Date;
+  tags?: string[];
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = SITE.description,
+  canonicalURL,
+  ogImage = defaultOgImage(),
+  type = "website",
+  author = SITE.author,
+  pubDate,
+  updatedDate,
+  tags = [],
+  noindex = false,
+} = Astro.props;
+
+const fullTitle = title ? `${title} · ${SITE.title}` : SITE.title;
+const canonical =
+  canonicalURL ?? absoluteUrl(Astro.url.pathname, Astro.site ?? SITE.url);
+const image = absoluteUrl(ogImage, Astro.site ?? SITE.url);
+
+const jsonLd =
+  type === "article"
+    ? {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        headline: title,
+        description,
+        image,
+        url: canonical,
+        mainEntityOfPage: canonical,
+        inLanguage: SITE.locale,
+        datePublished: pubDate?.toISOString(),
+        dateModified: (updatedDate ?? pubDate)?.toISOString(),
+        author: { "@type": "Person", name: author },
+        keywords: tags.length ? tags.join(", ") : undefined,
+      }
+    : null;
+
+const themeToggle = FEATURES.themeToggle;
+
+// Apply the saved mode before first paint to avoid a flash.
+const THEME_SCRIPT = `try {
+  const saved = localStorage.getItem("theme");
+  document.documentElement.dataset.theme =
+    saved === "light" || saved === "dark"
+      ? saved
+      : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+} catch {}`;
+---
+
+<!doctype html>
+<html
+  lang={SITE.locale}
+  data-copy={t("code.copy")}
+  data-copied={t("code.copied")}
+  data-copy-failed={t("code.copyFailed")}
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {themeToggle && <script is:inline set:html={THEME_SCRIPT} />}
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={author} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={SITE.title}
+      href={new URL("rss.xml", Astro.site ?? SITE.url)}
+    />
+    <link
+      rel="preload"
+      href="/fonts/lmroman10-regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/lmroman10-italic.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    <meta property="og:site_name" content={SITE.title} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title ?? SITE.title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:locale" content={SITE.locale} />
+    {type === "article" && pubDate && (
+      <meta property="article:published_time" content={pubDate.toISOString()} />
+    )}
+    {type === "article" && updatedDate && (
+      <meta
+        property="article:modified_time"
+        content={updatedDate.toISOString()}
+      />
+    )}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title ?? SITE.title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    {SITE.googleVerification && (
+      <meta name="google-site-verification" content={SITE.googleVerification} />
+    )}
+    {jsonLd && (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={JSON.stringify(jsonLd)}
+      />
+    )}
+    <slot name="head" />
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#main">
+      {t("nav.skip")}
+    </a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <div class="page">
+        <slot />
+      </div>
+    </main>
+    <Footer />
+  </body>
+</html>

@@ -1,0 +1,11 @@
+dist/
+.astro/
+node_modules/
+public/
+openspec/
+.claude/
+package-lock.json
+src/assets/fonts/
+
+# Prettier reflowa MDX y rompe las fórmulas ($...$) y los entornos.
+*.mdx

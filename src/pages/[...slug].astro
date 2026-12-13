@@ -1,0 +1,36 @@
+---
+import type { GetStaticPaths } from "astro";
+import { render } from "astro:content";
+import Base from "../layouts/Base.astro";
+import { mdxComponents } from "../components/mdx/index.ts";
+import { getPages, type Page } from "../lib/content.ts";
+
+export const getStaticPaths = (async () => {
+  const pages = await getPages();
+  return pages.map((page) => ({ params: { slug: page.id }, props: { page } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  page: Page;
+}
+const { page } = Astro.props;
+const { Content } = await render(page);
+const ogImage =
+  typeof page.data.ogImage === "string"
+    ? page.data.ogImage
+    : page.data.ogImage?.src;
+---
+
+<Base
+  title={page.data.title}
+  description={page.data.description}
+  canonicalURL={page.data.canonicalURL}
+  ogImage={ogImage}
+>
+  <article>
+    <h1 class="page-title">{page.data.title}</h1>
+    <div class="prose">
+      <Content components={mdxComponents} />
+    </div>
+  </article>
+</Base>

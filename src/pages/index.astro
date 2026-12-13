@@ -1,0 +1,37 @@
+---
+import Base from "../layouts/Base.astro";
+import PostList from "../components/PostList.astro";
+import { SITE } from "../config.ts";
+import { t } from "../i18n.ts";
+import { getFeatured, getRecent } from "../lib/content.ts";
+
+const featured = await getFeatured();
+const recent = await getRecent();
+---
+
+<Base>
+  <h1 class="page-title">{SITE.title}</h1>
+  <p class="abstract">{SITE.description}</p>
+
+  {featured.length > 0 && (
+    <section aria-labelledby="featured">
+      <h2 class="section-title" id="featured">
+        {t("home.featured")}
+      </h2>
+      <PostList posts={featured} showDescription />
+    </section>
+  )}
+
+  {recent.length > 0 && (
+    <section aria-labelledby="recent">
+      <h2 class="section-title" id="recent">
+        {t("home.recent")}
+      </h2>
+      <PostList posts={recent} />
+    </section>
+  )}
+
+  <p class="more-link">
+    <a href="/posts/">{t("home.allPosts")} →</a>
+  </p>
+</Base>

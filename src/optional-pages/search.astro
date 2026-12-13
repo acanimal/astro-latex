@@ -1,0 +1,69 @@
+---
+import "@pagefind/default-ui/css/ui.css";
+import Base from "../layouts/Base.astro";
+import { t } from "../i18n.ts";
+
+const dev = import.meta.env.DEV;
+---
+
+<Base title={t("search.title")}>
+  <h1 class="page-title">{t("search.title")}</h1>
+  {dev && <p class="search-notice">{t("search.devNotice")}</p>}
+  <div
+    id="search"
+    data-dev={dev ? "true" : undefined}
+    data-placeholder={t("search.placeholder")}
+    data-zero={t("search.zero")}
+    data-one={t("search.one")}
+    data-many={t("search.many")}
+    data-searching={t("search.searching")}
+    data-clear={t("search.clear")}
+    data-load-more={t("search.loadMore")}
+    data-label={t("search.label")}
+    data-alt={t("search.altSearch")}
+    data-suggestion={t("search.suggestion")}
+  ></div>
+  <noscript>
+    <p class="search-notice">{t("search.noscript")}</p>
+  </noscript>
+</Base>
+
+<script>
+  import { PagefindUI } from "@pagefind/default-ui";
+
+  const container = document.getElementById("search")!;
+  if (!container.dataset.dev) {
+    const ui = new PagefindUI({
+      element: "#search",
+      showImages: false,
+      showSubResults: true,
+      resetStyles: false,
+      autofocus: true,
+      translations: {
+        placeholder: container.dataset.placeholder,
+        zero_results: container.dataset.zero,
+        one_result: container.dataset.one,
+        many_results: container.dataset.many,
+        searching: container.dataset.searching,
+        clear_search: container.dataset.clear,
+        load_more: container.dataset.loadMore,
+        search_label: container.dataset.label,
+        alt_search: container.dataset.alt,
+        search_suggestion: container.dataset.suggestion,
+      },
+    });
+
+    // The query lives in the URL (?q=...) so it can be shared.
+    const query = new URLSearchParams(location.search).get("q");
+    if (query) ui.triggerSearch(query);
+
+    container.addEventListener("input", (event) => {
+      const input = event.target as HTMLInputElement;
+      if (!input.matches("input")) return;
+      const url = new URL(location.href);
+      if (input.value) url.searchParams.set("q", input.value);
+      else url.searchParams.delete("q");
+      history.replaceState(null, "", url);
+    });
+  }
+</script>

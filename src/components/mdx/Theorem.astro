@@ -1,0 +1,53 @@
+---
+import { t, type UIKey } from "../../i18n.ts";
+
+export type TheoremKind =
+  | "theorem"
+  | "lemma"
+  | "corollary"
+  | "proposition"
+  | "definition"
+  | "remark"
+  | "example";
+
+export interface Props {
+  kind?: TheoremKind;
+  /** Optional name, shown in parentheses. */
+  title?: string;
+}
+
+const { kind = "theorem", title } = Astro.props;
+
+/** amsthm "plain" style: italic body. */
+const PLAIN: TheoremKind[] = ["theorem", "lemma", "corollary", "proposition"];
+
+const escape = (s: string) =>
+  s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+const label = t(`env.${kind}` as UIKey);
+const head =
+  `<span class="thm-head"><strong>${escape(label)} <span class="thm-num"></span></strong>` +
+  (title ? ` (${escape(title)})` : "") +
+  `.</span>`;
+
+// The heading goes inside the first paragraph, as in LaTeX.
+const body = (await Astro.slots.render("default")).trim();
+const html = /^<p[\s>]/.test(body)
+  ? body.replace(/^<p([^>]*)>/, `<p$1>${head}`)
+  : `<p>${head}${body}</p>`;
+---
+
+<div
+  class:list={[
+    "thm",
+    `thm-${kind}`,
+    PLAIN.includes(kind) ? "thm-plain" : "thm-upright",
+  ]}
+  role="group"
+  aria-label={title ? `${label} (${title})` : label}
+  set:html={html}
+/>

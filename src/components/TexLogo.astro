@@ -1,0 +1,20 @@
+---
+/** TeX and LaTeX logos with their typographic offsets. */
+export interface Props {
+  name?: "tex" | "latex";
+}
+const { name = "latex" } = Astro.props;
+const text = name === "tex" ? "TeX" : "LaTeX";
+---
+
+<span class="tex-logo" role="img" aria-label={text}>
+  {name === "latex" ? (
+    <span aria-hidden="true">
+      L<span class="a">a</span>T<span class="e">e</span>X
+    </span>
+  ) : (
+    <span aria-hidden="true">
+      T<span class="e">e</span>X
+    </span>
+  )}
+</span>

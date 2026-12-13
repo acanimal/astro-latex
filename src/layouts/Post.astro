@@ -1,0 +1,175 @@
+---
+import type { MarkdownHeading } from "astro";
+import Base from "./Base.astro";
+import TOC from "../components/TOC.astro";
+import { FEATURES, SHARE_LINKS } from "../config.ts";
+import { formatDate, t } from "../i18n.ts";
+import type { Post } from "../lib/content.ts";
+import { isUnpublished, tagSlug } from "../lib/posts.ts";
+import { absoluteUrl, postOgImage, shareUrl } from "../lib/seo.ts";
+
+export interface Props {
+  post: Post;
+  headings: MarkdownHeading[];
+}
+
+const { post, headings } = Astro.props;
+const { title, description, author, pubDate, updatedDate, tags, timezone } =
+  post.data;
+
+const url =
+  post.data.canonicalURL ??
+  absoluteUrl(`/posts/${post.id}/`, Astro.site ?? undefined);
+const showToc = FEATURES.toc && !post.data.hideToc;
+const editUrl =
+  FEATURES.editPost.enabled && !post.data.hideEditPost && post.filePath
+    ? FEATURES.editPost.url + post.filePath
+    : undefined;
+---
+
+<Base
+  title={title}
+  description={description}
+  canonicalURL={post.data.canonicalURL}
+  ogImage={postOgImage(post.id, post.data.ogImage)}
+  type="article"
+  author={author}
+  pubDate={pubDate}
+  updatedDate={updatedDate}
+  tags={tags}
+  noindex={isUnpublished(post)}
+>
+  <article class="post">
+    {FEATURES.backButton && (
+      <p class="post-nav-top" data-pagefind-ignore>
+        <a href="/posts/" data-back-link>
+          ← {t("post.back")}
+        </a>
+      </p>
+    )}
+
+    <div data-pagefind-body>
+      <header class="maketitle">
+        <h1 data-pagefind-meta="title">{title}</h1>
+        <p class="author">{author}</p>
+        <p class="date">
+          <time datetime={pubDate.toISOString()}>
+            {formatDate(pubDate, timezone)}
+          </time>
+        </p>
+        {updatedDate && (
+          <p class="updated">
+            {t("post.updated")}{" "}
+            <time datetime={updatedDate.toISOString()}>
+              {formatDate(updatedDate, timezone)}
+            </time>
+          </p>
+        )}
+        {isUnpublished(post) && <p class="draft-badge">{t("post.draft")}</p>}
+      </header>
+
+      {description && (
+        <section class="abstract" aria-labelledby="abstract-title">
+          <h2 id="abstract-title" data-pagefind-ignore>
+            {t("post.abstract")}
+          </h2>
+          <p>{description}</p>
+        </section>
+      )}
+
+      {showToc && <TOC headings={headings} />}
+
+      <div class="prose numbered post-body">
+        <slot />
+      </div>
+    </div>
+
+    <footer class="post-footer" data-pagefind-ignore>
+      {tags.length > 0 && (
+        <div>
+          <span class="label">{t("post.tags")}:</span>{" "}
+          <ul class="inline-list">
+            {tags.map((tag) => (
+              <li>
+                <a href={`/tags/${tagSlug(tag)}/`}>{tag}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {SHARE_LINKS.length > 0 && (
+        <div>
+          <span class="label">{t("post.share")}:</span>{" "}
+          <ul class="inline-list">
+            {SHARE_LINKS.map((s) => (
+              <li>
+                <a
+                  href={shareUrl(s.url, url, title)}
+                  rel="noopener"
+                  target="_blank"
+                >
+                  {s.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {editUrl && (
+        <p>
+          <a href={editUrl} rel="noopener">
+            {t("post.source")}
+          </a>
+        </p>
+      )}
+      <p class="to-top">
+        <a href="#top">↑ {t("post.top")}</a>
+      </p>
+    </footer>
+  </article>
+</Base>
+
+<script>
+  // "Back": when coming from another page of the site, return to it.
+  const link = document.querySelector<HTMLAnchorElement>("[data-back-link]");
+  if (link && document.referrer) {
+    try {
+      if (
+        new URL(document.referrer).origin === location.origin &&
+        history.length > 1
+      ) {
+        link.addEventListener("click", (event) => {
+          event.preventDefault();
+          history.back();
+        });
+      }
+    } catch {
+      /* invalid referrer */
+    }
+  }
+
+  // "Copy" button on every code block.
+  const strings = document.documentElement.dataset;
+  for (const pre of document.querySelectorAll<HTMLPreElement>(".prose pre")) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "code-block";
+    pre.replaceWith(wrapper);
+    wrapper.append(pre);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "copy-button";
+    button.setAttribute("aria-live", "polite");
+    button.textContent = strings.copy ?? "Copy";
+    button.addEventListener("click", async () => {
+      const code = pre.querySelector("code")?.innerText ?? pre.innerText;
+      try {
+        await navigator.clipboard.writeText(code);
+        button.textContent = strings.copied ?? "Copied";
+      } catch {
+        button.textContent = strings.copyFailed ?? "Copy failed";
+      }
+      setTimeout(() => (button.textContent = strings.copy ?? "Copy"), 2000);
+    });
+    wrapper.append(button);
+  }
+</script>

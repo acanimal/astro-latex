@@ -1,0 +1,10 @@
+---
+import Theorem from "./Theorem.astro";
+export interface Props {
+  title?: string;
+}
+---
+
+<Theorem kind="lemma" {...Astro.props}>
+  <slot />
+</Theorem>

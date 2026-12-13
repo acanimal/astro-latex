@@ -1,0 +1,32 @@
+---
+import { formatDate, t } from "../i18n.ts";
+import type { Post } from "../lib/content.ts";
+import { isUnpublished } from "../lib/posts.ts";
+
+export interface Props {
+  posts: Post[];
+  showDescription?: boolean;
+}
+
+const { posts, showDescription = false } = Astro.props;
+---
+
+<ul class="post-list">
+  {posts.map((post) => (
+    <li>
+      <span class="post-link">
+        <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+        {isUnpublished(post) && (
+          <span class="draft-mark"> ({t("post.draft")})</span>
+        )}
+        {showDescription && post.data.description && (
+          <span class="post-desc">{post.data.description}</span>
+        )}
+      </span>
+      <span class="post-leader" aria-hidden="true" />
+      <time datetime={post.data.pubDate.toISOString()}>
+        {formatDate(post.data.pubDate, post.data.timezone)}
+      </time>
+    </li>
+  ))}
+</ul>

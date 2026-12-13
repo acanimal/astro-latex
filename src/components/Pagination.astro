@@ -1,0 +1,34 @@
+---
+import { t } from "../i18n.ts";
+
+export interface Props {
+  currentPage: number;
+  lastPage: number;
+  prev?: string | undefined;
+  next?: string | undefined;
+}
+
+const { currentPage, lastPage, prev, next } = Astro.props;
+---
+
+{lastPage > 1 && (
+  <nav class="pagination" aria-label={t("pagination.label")}>
+    {prev ? (
+      <a class="prev" href={prev} rel="prev">
+        ← {t("pagination.prev")}
+      </a>
+    ) : (
+      <span class="placeholder" />
+    )}
+    <span class="current" aria-current="page">
+      {t("pagination.page", { n: currentPage, m: lastPage })}
+    </span>
+    {next ? (
+      <a class="next" href={next} rel="next">
+        {t("pagination.next")} →
+      </a>
+    ) : (
+      <span class="placeholder" />
+    )}
+  </nav>
+)}

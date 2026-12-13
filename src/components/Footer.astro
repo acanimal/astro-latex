@@ -1,0 +1,30 @@
+---
+import { SITE, SOCIALS } from "../config.ts";
+import { t } from "../i18n.ts";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="page">
+    {SOCIALS.length > 0 && (
+      <nav aria-label={t("footer.socials")}>
+        <ul>
+          {SOCIALS.map((s) => (
+            <li>
+              <a href={s.url} rel="me noopener">
+                {s.name}
+              </a>
+            </li>
+          ))}
+          <li>
+            <a href="/rss.xml">RSS</a>
+          </li>
+        </ul>
+      </nav>
+    )}
+    <p>
+      © {year} {SITE.author}. {t("footer.typeset")}
+    </p>
+  </div>
+</footer>

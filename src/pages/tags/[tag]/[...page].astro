@@ -1,0 +1,48 @@
+---
+import type { GetStaticPaths, Page } from "astro";
+import Base from "../../../layouts/Base.astro";
+import PostList from "../../../components/PostList.astro";
+import Pagination from "../../../components/Pagination.astro";
+import { POSTS } from "../../../config.ts";
+import { t } from "../../../i18n.ts";
+import {
+  getAllTags,
+  getPostsWithTag,
+  type Post,
+} from "../../../lib/content.ts";
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const tags = await getAllTags();
+  const pages = await Promise.all(
+    tags.map(async (tag) =>
+      paginate(await getPostsWithTag(tag.slug), {
+        params: { tag: tag.slug },
+        props: { name: tag.name },
+        pageSize: POSTS.perPage,
+      }),
+    ),
+  );
+  return pages.flat();
+}) satisfies GetStaticPaths;
+
+interface Props {
+  page: Page<Post>;
+  name: string;
+}
+const { page, name } = Astro.props;
+const heading = t("tags.tagged", { tag: name });
+---
+
+<Base title={heading}>
+  <h1 class="page-title">{heading}</h1>
+  <PostList posts={page.data} showDescription />
+  <Pagination
+    currentPage={page.currentPage}
+    lastPage={page.lastPage}
+    prev={page.url.prev}
+    next={page.url.next}
+  />
+  <p class="more-link">
+    <a href="/tags/">{t("tags.title")} →</a>
+  </p>
+</Base>
