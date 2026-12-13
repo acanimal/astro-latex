@@ -37,6 +37,8 @@ const h = (
 ) => ({ type, props: { style, children } }) as Node;
 
 export type OgOptions = {
+  /** Book a chapter belongs to, shown above its title. */
+  book?: string;
   title: string;
   author?: string;
   date?: string;
@@ -44,6 +46,7 @@ export type OgOptions = {
 };
 
 export async function renderOgImage({
+  book,
   title,
   author,
   date,
@@ -51,7 +54,24 @@ export async function renderOgImage({
 }: OgOptions): Promise<Buffer> {
   const ink = "#141414";
   const titleSize = title.length > 70 ? 54 : title.length > 40 ? 64 : 76;
-  const lines: Node[] = [
+  const lines: Node[] = [];
+  if (book)
+    lines.push(
+      h(
+        "div",
+        {
+          fontStyle: "italic",
+          fontSize: 34,
+          textAlign: "center",
+          justifyContent: "center",
+          width: 1040,
+          marginBottom: 20,
+          color: "#444",
+        },
+        book,
+      ),
+    );
+  lines.push(
     h(
       "div",
       {
@@ -65,7 +85,7 @@ export async function renderOgImage({
       },
       title,
     ),
-  ];
+  );
   if (author) lines.push(h("div", { fontSize: 36, marginBottom: 12 }, author));
   if (date) lines.push(h("div", { fontSize: 36 }, date));
   if (abstract)

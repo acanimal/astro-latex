@@ -1,0 +1,59 @@
+---
+title: A short report on primes and congruences
+description: An example of the report class. Each top-level section is a chapter with its own title, sections are numbered within it, and theorem-like environments are numbered per chapter. When printed, the title page and every chapter start on a new page.
+pubDate: 2026-12-10
+tags: [math, theme]
+documentclass: report
+---
+
+## Prime numbers
+
+Primes are the building blocks of the natural numbers: every number greater than one is a product of them, and in only one way.
+
+### Infinitely many primes
+
+The oldest result about primes is also one of the most elegant.
+
+<Theorem title="Euclid">There are infinitely many prime numbers.</Theorem>
+
+<Proof>
+  Suppose there were finitely many, $p_1, \dots, p_k$. The number $N = p_1 \cdots p_k + 1$ leaves remainder $1$ when divided by each $p_i$, so none of them divides it. But $N > 1$ has a prime factor, which is a contradiction.
+</Proof>
+
+### How dense are they?
+
+Primes thin out, but slowly. The prime number theorem[^pnt] says that the number of primes up to $x$ is
+
+$$
+\pi(x) \sim \frac{x}{\ln x}.
+$$
+
+[^pnt]: Proved independently by Hadamard and de la Vallée Poussin in 1896.
+
+## Congruences
+
+Gauss introduced a notation that turns divisibility into a kind of arithmetic.
+
+### Definitions
+
+<Definition>
+  Let $n \ge 1$. Two integers $a$ and $b$ are *congruent modulo $n$*, written $a \equiv b \pmod{n}$, if $n$ divides $a - b$.
+</Definition>
+
+<Lemma>
+  If $a \equiv b$ and $c \equiv d \pmod{n}$, then $a + c \equiv b + d$ and $ac \equiv bd \pmod{n}$.
+</Lemma>
+
+<Proof>
+  We have $ac - bd = a(c - d) + d(a - b)$, and $n$ divides both terms. The sum is similar.
+</Proof>
+
+### Fermat's little theorem
+
+<Theorem title="Fermat">
+  If $p$ is prime and $p \nmid a$, then $a^{p-1} \equiv 1 \pmod{p}$.
+</Theorem>
+
+## Further reading
+
+Hardy and Wright's _An Introduction to the Theory of Numbers_ remains the classic reference for everything in this report.

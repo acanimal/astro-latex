@@ -3,10 +3,10 @@ import Base from "../layouts/Base.astro";
 import PostList from "../components/PostList.astro";
 import { SITE } from "../config.ts";
 import { t } from "../i18n.ts";
-import { getFeatured, getRecent } from "../lib/content.ts";
+import { getFeatured, getRecentItems, postItem } from "../lib/content.ts";
 
-const featured = await getFeatured();
-const recent = await getRecent();
+const featured = (await getFeatured()).map(postItem);
+const recent = await getRecentItems();
 ---
 
 <Base>
@@ -18,7 +18,7 @@ const recent = await getRecent();
       <h2 class="section-title" id="featured">
         {t("home.featured")}
       </h2>
-      <PostList posts={featured} showDescription />
+      <PostList items={featured} showDescription />
     </section>
   )}
 
@@ -27,7 +27,7 @@ const recent = await getRecent();
       <h2 class="section-title" id="recent">
         {t("home.recent")}
       </h2>
-      <PostList posts={recent} />
+      <PostList items={recent} />
     </section>
   )}
 

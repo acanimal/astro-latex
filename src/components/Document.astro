@@ -1,0 +1,197 @@
+---
+import type { MarkdownHeading } from "astro";
+import Letterhead from "./Letterhead.astro";
+import TOC from "./TOC.astro";
+import type { DocumentClass } from "../config.ts";
+import { formatDate, t } from "../i18n.ts";
+import type { Matter } from "../lib/books.ts";
+import type { ClassOption, LetterField } from "../lib/document-class.ts";
+
+/**
+ * A document typeset with a LaTeX class. Shared by posts and by pages that
+ * declare `documentclass`, so each class is implemented once. The class and
+ * its options are exposed as `data-class` and `data-options` on `<article>`,
+ * and `latex.css` scopes the class-specific rules with them.
+ *
+ * `book` is only used by the books collection: with `chapter` it typesets a
+ * chapter, without it the book's cover.
+ */
+export interface Props {
+  documentClass: DocumentClass | "book";
+  classOptions?: readonly ClassOption[];
+  title: string;
+  author: string;
+  /** Publication date; pages have none (except the optional date of a letter). */
+  date?: Date;
+  updatedDate?: Date;
+  timezone?: string;
+  description?: string;
+  headings: MarkdownHeading[];
+  showToc: boolean;
+  draft?: boolean;
+  /** Whether Pagefind indexes the document (posts yes, pages no). */
+  searchable?: boolean;
+  /** Extra class names for `<article>`. */
+  class?: string;
+  /** Fields of the `letter` class; ignored by the other classes. */
+  letter?: Partial<Record<LetterField, string>>;
+  /** Book cover: subtitle under the title. */
+  subtitle?: string;
+  /** Book chapter: its label ("2", "A" or `null` in front matter) and part. */
+  chapter?: { label: string | null; matter: Matter };
+  /** Title shown in search results, when it differs from `title`. */
+  searchTitle?: string;
+}
+
+const {
+  documentClass,
+  classOptions = [],
+  title,
+  author,
+  date,
+  updatedDate,
+  timezone,
+  description,
+  headings,
+  showToc,
+  draft = false,
+  searchable = true,
+  class: className,
+  letter = {},
+  subtitle,
+  chapter,
+  searchTitle,
+} = Astro.props;
+
+const isLetter = documentClass === "letter";
+
+const isReport = documentClass === "report";
+const isBook = documentClass === "book";
+const isChapter = isBook && chapter !== undefined;
+// In a report the title and the abstract form the title page.
+const TitleBlock = isReport ? "div" : Fragment;
+const titleBlockProps = isReport ? { class: "titlepage" } : {};
+
+// Chapter label and number, read by `latex.css` (strings, so "A" works too).
+const style = isReport
+  ? `--chapter-label: ${JSON.stringify(t("doc.chapter"))}`
+  : isChapter && chapter.label !== null
+    ? `--chapter-label: ${JSON.stringify(
+        t(chapter.matter === "appendix" ? "doc.appendix" : "doc.chapter"),
+      )}; --chapter-num: ${JSON.stringify(chapter.label)}`
+    : undefined;
+
+// A book cover's body is plain prose (\section*); chapters are numbered.
+const bodyClass =
+  isBook && !isChapter ? "prose post-body" : "prose numbered post-body";
+const titleMeta = searchable ? (searchTitle ? undefined : "title") : undefined;
+---
+
+<article
+  class={className}
+  data-class={documentClass}
+  data-options={classOptions.length ? classOptions.join(" ") : undefined}
+  data-matter={chapter?.matter}
+  style={style}
+>
+  <slot name="before" />
+
+  <div
+    data-pagefind-body={searchable ? "" : undefined}
+    data-pagefind-meta={
+      searchable && searchTitle ? `title:${searchTitle}` : undefined
+    }
+  >
+    {isLetter ? (
+      <>
+        <Letterhead
+          title={title}
+          address={letter.address}
+          recipient={letter.recipient}
+          date={date}
+          timezone={timezone}
+          draft={draft}
+          searchable={searchable}
+        />
+        <p class="letter-opening">{letter.opening ?? t("letter.opening")}</p>
+        <div class="prose post-body">
+          <slot />
+        </div>
+        <div class="letter-closing">
+          <p>{letter.closing ?? t("letter.closing")}</p>
+          <p class="letter-signature">{letter.signature ?? author}</p>
+        </div>
+      </>
+    ) : (
+      <>
+        <TitleBlock {...titleBlockProps}>
+          <header class:list={["maketitle", { "chapter-head": isChapter }]}>
+            <h1 data-pagefind-meta={titleMeta}>{title}</h1>
+            {subtitle && <p class="subtitle">{subtitle}</p>}
+            <p class="author">{author}</p>
+            {date && (
+              <p class="date">
+                <time datetime={date.toISOString()}>
+                  {formatDate(date, timezone)}
+                </time>
+              </p>
+            )}
+            {updatedDate && (
+              <p class="updated">
+                {t("post.updated")}{" "}
+                <time datetime={updatedDate.toISOString()}>
+                  {formatDate(updatedDate, timezone)}
+                </time>
+              </p>
+            )}
+            {draft && <p class="draft-badge">{t("post.draft")}</p>}
+          </header>
+
+          {description && !isChapter && (
+            <section class="abstract" aria-labelledby="abstract-title">
+              <h2 id="abstract-title" data-pagefind-ignore>
+                {t("post.abstract")}
+              </h2>
+              <p>{description}</p>
+            </section>
+          )}
+        </TitleBlock>
+
+        {showToc && <TOC headings={headings} />}
+
+        <div class={bodyClass}>
+          <slot />
+        </div>
+      </>
+    )}
+  </div>
+
+  <slot name="after" />
+</article>
+
+<script>
+  // "Copy" button on every code block.
+  const strings = document.documentElement.dataset;
+  for (const pre of document.querySelectorAll<HTMLPreElement>(".prose pre")) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "code-block";
+    pre.replaceWith(wrapper);
+    wrapper.append(pre);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "copy-button";
+    button.setAttribute("aria-live", "polite");
+    button.textContent = strings.copy ?? "Copy";
+    button.addEventListener("click", async () => {
+      const code = pre.querySelector("code")?.innerText ?? pre.innerText;
+      try {
+        await navigator.clipboard.writeText(code);
+        button.textContent = strings.copied ?? "Copied";
+      } catch {
+        button.textContent = strings.copyFailed ?? "Copy failed";
+      }
+      setTimeout(() => (button.textContent = strings.copy ?? "Copy"), 2000);
+    });
+    wrapper.append(button);
+  }
+</script>

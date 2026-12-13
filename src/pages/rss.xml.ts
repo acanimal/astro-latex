@@ -1,24 +1,43 @@
-import rss from "@astrojs/rss";
+import rss, { type RSSFeedItem } from "@astrojs/rss";
 import type { APIContext } from "astro";
 import { SITE } from "../config.ts";
-import { getPublishedPosts } from "../lib/content.ts";
+import { getPublishedBooks, getPublishedPosts } from "../lib/content.ts";
 import { isPublished } from "../lib/posts.ts";
 
 export async function GET(context: APIContext) {
-  // Even in development, the feed only includes published posts.
+  // Even in development, the feed only includes published posts and chapters.
   const posts = (await getPublishedPosts()).filter((post) => isPublished(post));
+  const postItems: RSSFeedItem[] = posts.map((post) => ({
+    title: post.data.title,
+    description: post.data.description,
+    pubDate: post.data.pubDate,
+    link: `/posts/${post.id}/`,
+    author: post.data.author,
+    categories: post.data.tags,
+  }));
+
+  const chapterItems: RSSFeedItem[] = (await getPublishedBooks()).flatMap(
+    ({ book, chapters }) =>
+      chapters
+        .filter((chapter) => isPublished(chapter))
+        .map((chapter) => ({
+          title: `${book.data.title}: ${chapter.data.title}`,
+          description: chapter.data.description,
+          pubDate: chapter.data.pubDate,
+          link: `/books/${book.id}/${chapter.slug}/`,
+          author: chapter.data.author,
+        })),
+  );
+
+  const items = [...postItems, ...chapterItems].sort(
+    (a, b) => (b.pubDate?.getTime() ?? 0) - (a.pubDate?.getTime() ?? 0),
+  );
+
   return rss({
     title: SITE.title,
     description: SITE.description,
     site: context.site ?? SITE.url,
     customData: `<language>${SITE.locale}</language>`,
-    items: posts.map((post) => ({
-      title: post.data.title,
-      description: post.data.description,
-      pubDate: post.data.pubDate,
-      link: `/posts/${post.id}/`,
-      author: post.data.author,
-      categories: post.data.tags,
-    })),
+    items,
   });
 }

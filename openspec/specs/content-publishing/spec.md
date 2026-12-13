@@ -46,6 +46,10 @@ Los posts con `draft: true` SHALL excluirse de la build de producción (páginas
 - **WHEN** se ejecuta el servidor de desarrollo
 - **THEN** el borrador es accesible y se marca visiblemente como borrador
 
+#### Scenario: Uniform draft mark
+- **WHEN** an unpublished (draft or scheduled) entry is listed or linked in the dev server (post lists, tag pages, archives, book contents, chapter navigation)
+- **THEN** it shows the same inline "(draft)" mark after its title, and its own page shows the boxed draft badge in the title block
+
 ### Requirement: Posts programados
 Un post cuya `pubDate` es posterior al momento de la build SHALL tratarse en producción igual que un borrador; se publicará en la primera build posterior a esa fecha. La fecha se interpreta en la zona horaria del post o, si no la define, en la del sitio.
 
@@ -65,7 +69,7 @@ El sitio SHALL generar una página por cada fichero de la carpeta de páginas, a
 - **THEN** se genera `/about/` y aparece un enlace "Acerca de" en la navegación
 
 ### Requirement: Portada con destacados y recientes
-La portada SHALL mostrar primero los posts publicados con `featured: true` en una sección "Destacados" y después los N posts publicados más recientes no destacados (N configurable), cada uno con título enlazado y fecha, y un enlace a la lista completa de posts. Una sección sin posts MUST omitirse.
+La portada SHALL mostrar primero los posts publicados con `featured: true` en una sección "Destacados" y después los N elementos publicados más recientes no destacados (N configurable): posts y, si la configuración lo activa, capítulos de libro. Cada uno con título enlazado y fecha, y un enlace a la lista completa de posts. Una sección sin elementos MUST omitirse.
 
 #### Scenario: Con destacados
 - **WHEN** hay un post destacado y seis normales, con N = 4
@@ -74,6 +78,10 @@ La portada SHALL mostrar primero los posts publicados con `featured: true` en un
 #### Scenario: Sin destacados
 - **WHEN** ningún post tiene `featured: true`
 - **THEN** la sección "Destacados" no aparece
+
+#### Scenario: Capítulos mezclados
+- **WHEN** la opción de capítulos en recientes está activada, N = 4 y hay tres posts y dos capítulos publicados
+- **THEN** "Recientes" muestra los cuatro más nuevos entre posts y capítulos, ordenados por fecha
 
 ### Requirement: Listados paginados
 La lista completa de posts (`/posts/`) y cada página de etiqueta SHALL ordenarse por fecha de publicación descendente y paginarse con un número de posts por página configurable; las páginas siguientes viven en `/posts/2/`, `/posts/3/`… y cada página muestra "Página n de m" con enlaces a la anterior y la siguiente.
@@ -112,18 +120,22 @@ Cuando la edición está activada con la URL base del repositorio, cada post SHA
 - **THEN** no muestra el enlace
 
 ### Requirement: Feed RSS
-El sitio SHALL publicar `/rss.xml` con los posts publicados, incluyendo título, enlace absoluto, fecha y descripción, ordenados del más reciente al más antiguo.
+El sitio SHALL publicar `/rss.xml` con los posts publicados y los capítulos de libro publicados, incluyendo título, enlace absoluto, fecha y descripción, ordenados del más reciente al más antiguo. El título de un capítulo en el feed es "<libro>: <capítulo>".
 
 #### Scenario: Feed válido
 - **WHEN** se solicita `/rss.xml` tras la build
-- **THEN** se obtiene un RSS 2.0 válido con una entrada por post publicado
+- **THEN** se obtiene un RSS 2.0 válido con una entrada por post publicado y otra por capítulo publicado
+
+#### Scenario: Capítulo en el feed
+- **WHEN** se publica el capítulo "Primos" del libro "Números"
+- **THEN** el feed incluye la entrada "Números: Primos" enlazada a `/books/numeros/primos/`
 
 ### Requirement: Sitemap
-El sitio SHALL publicar un sitemap XML con las URLs absolutas de portada, posts publicados, páginas, listados, archivo y etiquetas.
+El sitio SHALL publicar un sitemap XML con las URLs absolutas de portada, posts publicados, páginas, listados, archivo, etiquetas y, si hay libros publicados, `/books/`, la portada de cada libro y sus capítulos publicados.
 
 #### Scenario: Sitemap generado
 - **WHEN** se ejecuta la build con la URL del sitio configurada
-- **THEN** existe `/sitemap-index.xml` que referencia todas las páginas públicas y ningún borrador ni post programado
+- **THEN** existe `/sitemap-index.xml` que referencia todas las páginas públicas y ningún borrador ni post o capítulo programado
 
 ### Requirement: Página 404
 El sitio SHALL servir una página de error 404 con la misma estética y un enlace a la portada.

@@ -1,31 +1,29 @@
 ---
-import { formatDate, t } from "../i18n.ts";
-import type { Post } from "../lib/content.ts";
-import { isUnpublished } from "../lib/posts.ts";
+import DraftMark from "./DraftMark.astro";
+import { formatDate } from "../i18n.ts";
+import type { ListItem } from "../lib/content.ts";
 
 export interface Props {
-  posts: Post[];
+  items: ListItem[];
   showDescription?: boolean;
 }
 
-const { posts, showDescription = false } = Astro.props;
+const { items, showDescription = false } = Astro.props;
 ---
 
 <ul class="post-list">
-  {posts.map((post) => (
+  {items.map((item) => (
     <li>
       <span class="post-link">
-        <a href={`/posts/${post.id}/`}>{post.data.title}</a>
-        {isUnpublished(post) && (
-          <span class="draft-mark"> ({t("post.draft")})</span>
-        )}
-        {showDescription && post.data.description && (
-          <span class="post-desc">{post.data.description}</span>
+        <a href={item.href}>{item.title}</a>
+        {item.draft && <DraftMark />}
+        {showDescription && item.description && (
+          <span class="post-desc">{item.description}</span>
         )}
       </span>
       <span class="post-leader" aria-hidden="true" />
-      <time datetime={post.data.pubDate.toISOString()}>
-        {formatDate(post.data.pubDate, post.data.timezone)}
+      <time datetime={item.date.toISOString()}>
+        {formatDate(item.date, item.timezone)}
       </time>
     </li>
   ))}

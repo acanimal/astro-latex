@@ -19,6 +19,8 @@ export interface Props {
   updatedDate?: Date;
   tags?: string[];
   noindex?: boolean;
+  /** Structured data that replaces the default `BlogPosting` of articles. */
+  jsonLd?: Record<string, unknown>;
 }
 
 const {
@@ -32,6 +34,7 @@ const {
   updatedDate,
   tags = [],
   noindex = false,
+  jsonLd: customJsonLd,
 } = Astro.props;
 
 const fullTitle = title ? `${title} · ${SITE.title}` : SITE.title;
@@ -40,7 +43,8 @@ const canonical =
 const image = absoluteUrl(ogImage, Astro.site ?? SITE.url);
 
 const jsonLd =
-  type === "article"
+  customJsonLd ??
+  (type === "article"
     ? {
         "@context": "https://schema.org",
         "@type": "BlogPosting",
@@ -55,7 +59,7 @@ const jsonLd =
         author: { "@type": "Person", name: author },
         keywords: tags.length ? tags.join(", ") : undefined,
       }
-    : null;
+    : null);
 
 const themeToggle = FEATURES.themeToggle;
 

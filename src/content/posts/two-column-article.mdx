@@ -1,0 +1,73 @@
+---
+title: A two-column article for printing
+description: An example of the twocolumn option. On screen this post reads like any other article, but when printed the title, the abstract and the contents keep the full width while the body is set in two columns, like a conference paper.
+pubDate: 2026-12-13
+tags: [theme, typography]
+documentclass: article
+classoptions: [twocolumn]
+---
+
+This post sets the `twocolumn` class option. Open the print preview of your browser to see its effect. On screen nothing changes: two narrow columns are hard to read without fixed-height pages, because the reader would have to scroll back up to the top of the post at the end of every column.
+
+## Why two columns?
+
+Many scientific papers are typeset with `\documentclass[twocolumn]{article}`. A line of 60 to 70 characters is comfortable to read, and on an A4 or letter page set in 10 pt type that means two columns rather than one.
+
+The narrower measure also changes how paragraphs look. Hyphenation becomes more important, and justified text needs more care to avoid rivers of white space. This theme enables hyphenation and lets the browser break words according to the language of the site.
+
+## Wide content
+
+Some content is wider than a column. The theme adapts it instead of letting it overflow into the margin or the next column.
+
+### Code
+
+Long lines of code wrap inside the column:
+
+```ts title="config.ts"
+export const POSTS = { perPage: 5, perIndex: 4, documentClass: "article" } satisfies PostsConfig;
+```
+
+### Tables
+
+Tables are set in a slightly smaller size:
+
+| Class     | Chapters | Two columns |
+| --------- | -------- | ----------- |
+| `article` | no       | yes         |
+| `report`  | yes      | yes         |
+| `letter`  | no       | no          |
+
+### Formulas
+
+KaTeX cannot break a display formula across lines, so long formulas should be split by hand with `aligned`:
+
+$$
+\begin{aligned}
+  (a + b)^3 &= (a + b)(a + b)^2 \\
+            &= a^3 + 3a^2 b + 3a b^2 + b^3
+\end{aligned}
+$$
+
+Short formulas such as $e^{i\pi} + 1 = 0$ or
+
+$$
+\sum_{n=1}^{\infty} \frac{1}{n^2} = \frac{\pi^2}{6}
+$$
+
+fit without any changes.
+
+## Theorems
+
+Theorem-like environments are never split between columns:
+
+<Theorem title="Pythagoras">
+  In a right triangle with legs $a$, $b$ and hypotenuse $c$, we have $a^2 + b^2 = c^2$.
+</Theorem>
+
+<Proof>
+  Place four copies of the triangle inside a square of side $a + b$. The central gap is a square of side $c$, so $(a+b)^2 = 4 \cdot \tfrac{ab}{2} + c^2$.
+</Proof>
+
+## Conclusion
+
+Use `twocolumn` for long, dense posts that readers are likely to print or save as PDF. For everything else, the default single column is the better choice.

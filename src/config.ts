@@ -5,6 +5,13 @@
 
 export type Locale = "en" | "es";
 
+/**
+ * LaTeX document classes a post or page can declare with `documentclass`.
+ * `book` is not one of them: books are a collection of their own in
+ * `src/content/books/`.
+ */
+export type DocumentClass = "article" | "report" | "letter";
+
 export interface SiteConfig {
   /** Public site URL, without a trailing slash. */
   url: string;
@@ -26,6 +33,10 @@ export interface PostsConfig {
   perPage: number;
   /** Number of recent posts shown on the home page. */
   perIndex: number;
+  /** Document class used by posts that don't declare `documentclass`. */
+  documentClass: DocumentClass;
+  /** Also list published book chapters in the home page "Recent" section. */
+  chaptersInRecent: boolean;
 }
 
 export interface FeaturesConfig {
@@ -65,7 +76,9 @@ export const SITE = {
 export const POSTS = {
   perPage: 5,
   perIndex: 4,
-} satisfies PostsConfig;
+  documentClass: "article",
+  chaptersInRecent: true,
+} satisfies PostsConfig as PostsConfig;
 
 export const FEATURES = {
   search: true,

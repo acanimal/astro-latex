@@ -1,0 +1,35 @@
+---
+title: Prime numbers
+description: Definitions, Euclid's theorem and how primes are distributed.
+pubDate: 2026-12-05
+---
+
+Primes are the building blocks of the natural numbers: every number greater than one is a product of them, and in only one way.
+
+## Definitions
+
+<Definition>
+  An integer $p > 1$ is *prime* if its only positive divisors are $1$ and $p$.
+</Definition>
+
+### An example
+
+The first primes are $2, 3, 5, 7, 11, 13$. The number $2$ is the only even one.
+
+## Infinitely many primes
+
+<Theorem title="Euclid">There are infinitely many prime numbers.</Theorem>
+
+<Proof>
+  Suppose there were finitely many, $p_1, \dots, p_k$. The number $N = p_1 \cdots p_k + 1$ leaves remainder $1$ when divided by each $p_i$, so none of them divides it. But $N > 1$ has a prime factor, which is a contradiction.
+</Proof>
+
+<Lemma>Every integer $n > 1$ has at least one prime divisor.</Lemma>
+
+### How dense are they?
+
+The prime number theorem says that the number of primes up to $x$ is
+
+$$
+\pi(x) \sim \frac{x}{\ln x}.
+$$

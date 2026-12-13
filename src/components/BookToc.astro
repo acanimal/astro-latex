@@ -1,0 +1,59 @@
+---
+import type { MarkdownHeading } from "astro";
+import DraftMark from "./DraftMark.astro";
+import { t } from "../i18n.ts";
+import { isUnpublished } from "../lib/posts.ts";
+import type { Chapter } from "../lib/content.ts";
+
+/**
+ * A book's \tableofcontents: each published chapter with its label, and its
+ * `##` sections numbered N.k. Front matter has no numbers. Reuses the `.toc`
+ * styles of the post table of contents.
+ */
+export interface Props {
+  chapters: { chapter: Chapter; headings: MarkdownHeading[] }[];
+}
+
+const { chapters } = Astro.props;
+
+const items = chapters.flatMap(({ chapter, headings }) => {
+  const href = `/books/${chapter.book}/${chapter.slug}/`;
+  const sections = headings
+    .filter((h) => h.depth === 2 && h.slug !== "footnote-label")
+    .map((h, i) => ({
+      depth: 3,
+      number: chapter.label === null ? "" : `${chapter.label}.${i + 1}`,
+      text: h.text,
+      href: `${href}#${h.slug}`,
+      draft: false,
+    }));
+  return [
+    {
+      depth: 2,
+      number: chapter.label ?? "",
+      text: chapter.data.title,
+      href,
+      draft: isUnpublished(chapter),
+    },
+    ...sections,
+  ];
+});
+---
+
+{items.length > 0 && (
+  <nav class="toc book-toc" aria-labelledby="toc-title">
+    <h2 id="toc-title">{t("post.contents")}</h2>
+    <ol>
+      {items.map((item) => (
+        <li class={`depth-${item.depth}`}>
+          <a href={item.href}>
+            <span class="toc-num">{item.number}</span>
+            <span class="toc-text">{item.text}</span>
+            {item.draft && <DraftMark />}
+            <span class="toc-leader" aria-hidden="true" />
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+)}

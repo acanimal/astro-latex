@@ -8,6 +8,7 @@ import { formatDateInZone } from "./lib/dates.ts";
 const es = {
   "nav.label": "Navegación principal",
   "nav.posts": "Posts",
+  "nav.books": "Libros",
   "nav.tags": "Etiquetas",
   "nav.archives": "Archivo",
   "nav.search": "Buscar",
@@ -16,6 +17,11 @@ const es = {
   "home.recent": "Recientes",
   "home.allPosts": "Todos los posts",
   "posts.title": "Posts",
+  "books.title": "Libros",
+  "books.chapters": "{n} capítulos",
+  "book.toBook": "Volver al libro",
+  "book.prev": "Anterior",
+  "book.next": "Siguiente",
   "post.abstract": "Resumen",
   "post.contents": "Índice",
   "post.updated": "Actualizado el",
@@ -69,6 +75,10 @@ const es = {
   "env.remark": "Observación",
   "env.example": "Ejemplo",
   "env.proof": "Demostración",
+  "doc.chapter": "Capítulo",
+  "doc.appendix": "Apéndice",
+  "letter.opening": "Estimado lector:",
+  "letter.closing": "Atentamente,",
 } as const;
 
 export type UIKey = keyof typeof es;
@@ -78,6 +88,7 @@ const ui = {
   en: {
     "nav.label": "Main navigation",
     "nav.posts": "Posts",
+    "nav.books": "Books",
     "nav.tags": "Tags",
     "nav.archives": "Archives",
     "nav.search": "Search",
@@ -86,6 +97,11 @@ const ui = {
     "home.recent": "Recent",
     "home.allPosts": "All posts",
     "posts.title": "Posts",
+    "books.title": "Books",
+    "books.chapters": "{n} chapters",
+    "book.toBook": "Back to the book",
+    "book.prev": "Previous",
+    "book.next": "Next",
     "post.abstract": "Abstract",
     "post.contents": "Contents",
     "post.updated": "Updated on",
@@ -139,6 +155,10 @@ const ui = {
     "env.remark": "Remark",
     "env.example": "Example",
     "env.proof": "Proof",
+    "doc.chapter": "Chapter",
+    "doc.appendix": "Appendix",
+    "letter.opening": "Dear reader,",
+    "letter.closing": "Yours sincerely,",
   },
 } satisfies Record<Locale, Record<UIKey, string>>;
 

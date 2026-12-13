@@ -1,0 +1,14 @@
+---
+import { t } from "../i18n.ts";
+
+/**
+ * Inline mark for an unpublished (draft or scheduled) entry in any list or
+ * link: post lists, archives, book contents and chapter navigation. Only
+ * visible in dev, since production builds exclude unpublished entries. The
+ * document's own title block uses the boxed `.draft-badge` instead.
+ */
+---
+
+<span class="draft-mark" data-pagefind-ignore>
+  {t("post.draft")}
+</span>

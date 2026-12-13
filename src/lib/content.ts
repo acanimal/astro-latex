@@ -1,9 +1,17 @@
 import { getCollection, type CollectionEntry } from "astro:content";
 import { POSTS } from "../config.ts";
 import {
+  bookOf,
+  bookStructure,
+  inheritBookDraft,
+  validateBooks,
+  type Structured,
+} from "./books.ts";
+import {
   collectTags,
   featuredPosts,
   isPublished,
+  isUnpublished,
   postsWithTag,
   recentPosts,
   sortByDateDesc,
@@ -44,4 +52,95 @@ export async function getPages(): Promise<Page[]> {
       (a.data.order ?? Infinity) - (b.data.order ?? Infinity) ||
       a.data.title.localeCompare(b.data.title),
   );
+}
+
+export type Book = CollectionEntry<"books">;
+export type Chapter = Structured<CollectionEntry<"chapters">>;
+
+export interface BookWithChapters {
+  book: Book;
+  /** Chapters in reading order, with labels computed over the whole book. */
+  chapters: Chapter[];
+}
+
+/** Every book with all its chapters, after the cross-file checks. */
+export async function getBooks(): Promise<BookWithChapters[]> {
+  const [books, chapters] = await Promise.all([
+    getCollection("books"),
+    getCollection("chapters"),
+  ]);
+  validateBooks(books, chapters);
+  return books.map((book) => ({
+    book,
+    chapters: bookStructure(
+      inheritBookDraft(
+        book,
+        chapters.filter((c) => bookOf(c) === book.id),
+      ),
+    ),
+  }));
+}
+
+/**
+ * Books with their visible chapters (published ones in production, all of
+ * them in development), leaving out books with none.
+ */
+export async function getPublishedBooks(): Promise<BookWithChapters[]> {
+  const now = new Date();
+  return (await getBooks())
+    .map(({ book, chapters }) => ({
+      book,
+      chapters: chapters.filter((c) =>
+        isPublished(c, now, import.meta.env.DEV),
+      ),
+    }))
+    .filter(({ chapters }) => chapters.length > 0);
+}
+
+/** An entry of a post list: a post or, on the home page, a book chapter. */
+export interface ListItem {
+  href: string;
+  title: string;
+  date: Date;
+  timezone: string;
+  draft: boolean;
+  description?: string;
+}
+
+export function postItem(post: Post): ListItem {
+  return {
+    href: `/posts/${post.id}/`,
+    title: post.data.title,
+    date: post.data.pubDate,
+    timezone: post.data.timezone,
+    draft: isUnpublished(post),
+    description: post.data.description,
+  };
+}
+
+export function chapterItem(book: Book, chapter: Chapter): ListItem {
+  return {
+    href: `/books/${book.id}/${chapter.slug}/`,
+    title: `${book.data.title}: ${chapter.data.title}`,
+    date: chapter.data.pubDate,
+    timezone: chapter.data.timezone,
+    draft: isUnpublished(chapter),
+    description: chapter.data.description,
+  };
+}
+
+/**
+ * The home page "Recent" section: the `n` most recent non-featured posts and,
+ * with `POSTS.chaptersInRecent`, published book chapters, newest first.
+ */
+export async function getRecentItems(
+  n: number = POSTS.perIndex,
+): Promise<ListItem[]> {
+  const items = (await getRecent(n)).map(postItem);
+  if (POSTS.chaptersInRecent) {
+    for (const { book, chapters } of await getPublishedBooks()) {
+      items.push(...chapters.map((chapter) => chapterItem(book, chapter)));
+    }
+  }
+  return items.sort((a, b) => b.date.getTime() - a.date.getTime()).slice(0, n);
 }

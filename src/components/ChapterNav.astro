@@ -1,0 +1,52 @@
+---
+import DraftMark from "./DraftMark.astro";
+import { t } from "../i18n.ts";
+import { isUnpublished } from "../lib/posts.ts";
+import type { Chapter } from "../lib/content.ts";
+
+/** Links to the previous and next published chapter, in reading order. */
+export interface Props {
+  prev?: Chapter;
+  next?: Chapter;
+}
+
+const { prev, next } = Astro.props;
+
+/** "Chapter 2. Title", "Appendix A. Title" or just the title in front matter. */
+function heading(chapter: Chapter): string {
+  if (chapter.label === null) return chapter.data.title;
+  const word = t(
+    chapter.data.matter === "appendix" ? "doc.appendix" : "doc.chapter",
+  );
+  return `${word} ${chapter.label}. ${chapter.data.title}`;
+}
+
+const href = (c: Chapter) => `/books/${c.book}/${c.slug}/`;
+---
+
+{(prev || next) && (
+  <nav
+    class="chapter-nav"
+    aria-label={t("pagination.label")}
+    data-pagefind-ignore
+  >
+    {prev && (
+      <a class="prev" href={href(prev)} rel="prev">
+        <span class="dir">← {t("book.prev")}</span>
+        <span>
+          {heading(prev)}
+          {isUnpublished(prev) && <DraftMark />}
+        </span>
+      </a>
+    )}
+    {next && (
+      <a class="next" href={href(next)} rel="next">
+        <span class="dir">{t("book.next")} →</span>
+        <span>
+          {heading(next)}
+          {isUnpublished(next) && <DraftMark />}
+        </span>
+      </a>
+    )}
+  </nav>
+)}

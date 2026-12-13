@@ -5,7 +5,7 @@ import PostList from "../../components/PostList.astro";
 import Pagination from "../../components/Pagination.astro";
 import { POSTS } from "../../config.ts";
 import { t } from "../../i18n.ts";
-import { getPublishedPosts, type Post } from "../../lib/content.ts";
+import { getPublishedPosts, postItem, type Post } from "../../lib/content.ts";
 
 export const getStaticPaths = (async ({ paginate }) => {
   return paginate(await getPublishedPosts(), { pageSize: POSTS.perPage });
@@ -23,7 +23,7 @@ const title =
 
 <Base title={title}>
   <h1 class="page-title">{t("posts.title")}</h1>
-  <PostList posts={page.data} showDescription />
+  <PostList items={page.data.map(postItem)} showDescription />
   <Pagination
     currentPage={page.currentPage}
     lastPage={page.lastPage}

@@ -1,0 +1,47 @@
+---
+import { formatDate, t } from "../i18n.ts";
+
+/**
+ * Heading of a `letter` document, as in `letter.cls`: the sender's address and
+ * the date on the right, the recipient on the left and the title as the
+ * subject line.
+ */
+export interface Props {
+  title: string;
+  /** Sender's address; line breaks are kept. */
+  address?: string;
+  recipient?: string;
+  date?: Date;
+  timezone?: string;
+  draft?: boolean;
+  searchable?: boolean;
+}
+
+const { title, date, timezone, draft, searchable } = Astro.props;
+// YAML block scalars (`|`) end with a newline that `pre-line` would show.
+const address = Astro.props.address?.trim();
+const recipient = Astro.props.recipient?.trim();
+---
+
+<header class="letterhead">
+  {(address || date) && (
+    <div class="letter-from">
+      {address && <p class="letter-address">{address}</p>}
+      {date && (
+        <p class="letter-date">
+          <time datetime={date.toISOString()}>
+            {formatDate(date, timezone)}
+          </time>
+        </p>
+      )}
+    </div>
+  )}
+  {recipient && <p class="letter-to">{recipient}</p>}
+  <h1
+    class="letter-subject"
+    data-pagefind-meta={searchable ? "title" : undefined}
+  >
+    {title}
+  </h1>
+  {draft && <p class="draft-badge">{t("post.draft")}</p>}
+</header>

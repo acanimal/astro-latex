@@ -1,8 +1,9 @@
 import type { APIRoute, GetStaticPaths } from "astro";
 import { FEATURES, SITE } from "../../config.ts";
 import { formatDate } from "../../i18n.ts";
-import { getPublishedPosts } from "../../lib/content.ts";
+import { getPublishedBooks, getPublishedPosts } from "../../lib/content.ts";
 import { renderOgImage, type OgOptions } from "../../lib/og.ts";
+import { bookOgRoute } from "../../lib/seo.ts";
 
 export const getStaticPaths = (async () => {
   const paths: { params: { slug: string }; props: OgOptions }[] = [];
@@ -30,6 +31,31 @@ export const getStaticPaths = (async () => {
           date: formatDate(post.data.pubDate, post.data.timezone),
         },
       });
+    }
+
+    for (const { book, chapters } of await getPublishedBooks()) {
+      if (!book.data.ogImage) {
+        paths.push({
+          params: { slug: bookOgRoute(book.id) },
+          props: {
+            title: book.data.title,
+            author: book.data.author,
+            abstract: book.data.subtitle ?? book.data.description,
+          },
+        });
+      }
+      for (const chapter of chapters) {
+        if (chapter.data.ogImage) continue;
+        paths.push({
+          params: { slug: bookOgRoute(book.id, chapter.slug) },
+          props: {
+            book: book.data.title,
+            title: chapter.data.title,
+            author: chapter.data.author,
+            date: formatDate(chapter.data.pubDate, chapter.data.timezone),
+          },
+        });
+      }
     }
   }
   return paths;

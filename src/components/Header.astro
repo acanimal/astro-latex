@@ -1,14 +1,16 @@
 ---
 import { FEATURES, SITE } from "../config.ts";
 import { t } from "../i18n.ts";
-import { getPages } from "../lib/content.ts";
+import { getPages, getPublishedBooks } from "../lib/content.ts";
 import ThemeToggle from "./ThemeToggle.astro";
 
 const pages = await getPages();
+const hasBooks = (await getPublishedBooks()).length > 0;
 const path = Astro.url.pathname.replace(/\/?$/, "/");
 
 const links = [
   { href: "/posts/", label: t("nav.posts") },
+  ...(hasBooks ? [{ href: "/books/", label: t("nav.books") }] : []),
   { href: "/tags/", label: t("nav.tags") },
   ...(FEATURES.archives
     ? [{ href: "/archives/", label: t("nav.archives") }]

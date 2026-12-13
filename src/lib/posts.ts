@@ -4,6 +4,11 @@
  */
 import { dayInZone, yearMonthInZone } from "./dates.ts";
 
+/** The minimum an entry needs to be published or scheduled (posts, chapters). */
+export interface PublishableLike {
+  data: { pubDate: Date; draft: boolean };
+}
+
 export interface PostLike {
   id: string;
   data: {
@@ -21,7 +26,7 @@ export interface PostLike {
  * development (`includeUnpublished`) all posts are shown.
  */
 export function isPublished(
-  post: PostLike,
+  post: PublishableLike,
   now: Date = new Date(),
   includeUnpublished = false,
 ): boolean {
@@ -30,7 +35,10 @@ export function isPublished(
 }
 
 /** A post is not yet published (draft or scheduled). */
-export function isUnpublished(post: PostLike, now: Date = new Date()): boolean {
+export function isUnpublished(
+  post: PublishableLike,
+  now: Date = new Date(),
+): boolean {
   return !isPublished(post, now);
 }
 

@@ -1,0 +1,84 @@
+---
+import { FEATURES, SHARE_LINKS } from "../config.ts";
+import { t } from "../i18n.ts";
+import { tagSlug } from "../lib/posts.ts";
+import { shareUrl } from "../lib/seo.ts";
+
+/**
+ * Footer shared by posts and book chapters: tags (posts only), share links,
+ * "View source" and "Back to top".
+ */
+export interface Props {
+  /** Canonical URL of the document, for the share links. */
+  url: string;
+  title: string;
+  tags?: string[];
+  /** Path of the source file, appended to `FEATURES.editPost.url`. */
+  filePath?: string;
+  hideEditPost?: boolean;
+}
+
+const { url, title, tags = [], filePath, hideEditPost = false } = Astro.props;
+
+const editUrl =
+  FEATURES.editPost.enabled && !hideEditPost && filePath
+    ? FEATURES.editPost.url + filePath
+    : undefined;
+---
+
+<footer class="post-footer" data-pagefind-ignore>
+  {tags.length > 0 && (
+    <div>
+      <span class="label">{t("post.tags")}:</span>{" "}
+      <ul class="inline-list">
+        {tags.map((tag) => (
+          <li>
+            <a href={`/tags/${tagSlug(tag)}/`}>{tag}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+  {SHARE_LINKS.length > 0 && (
+    <div>
+      <span class="label">{t("post.share")}:</span>{" "}
+      <ul class="inline-list">
+        {SHARE_LINKS.map((s) => (
+          <li>
+            <a
+              href={shareUrl(s.url, url, title)}
+              rel="noopener"
+              target="_blank"
+            >
+              {s.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+  {editUrl && (
+    <p>
+      <a href={editUrl} rel="noopener">
+        {t("post.source")}
+      </a>
+    </p>
+  )}
+  <p class="to-top">
+    <a href="#top" data-to-top>↑ {t("post.top")}</a>
+  </p>
+</footer>
+
+<script>
+  // Smooth-scroll "Back to top"; the plain #top href remains the no-JS fallback.
+  document.addEventListener("click", (event) => {
+    const link = (event.target as Element | null)?.closest?.("a[data-to-top]");
+    if (!link) return;
+    event.preventDefault();
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+    history.replaceState(null, "", location.pathname + location.search);
+  });
+</script>

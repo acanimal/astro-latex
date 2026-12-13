@@ -6,6 +6,11 @@ export function generatedOgPath(postId: string): string {
   return `/og/posts/${postId}.png`;
 }
 
+/** Route of the social image for a book cover or one of its chapters. */
+export function bookOgRoute(bookId: string, chapterSlug?: string): string {
+  return chapterSlug ? `books/${bookId}/${chapterSlug}` : `books/${bookId}`;
+}
+
 /** Default site social image (custom or generated). */
 export function defaultOgImage(): string {
   return SITE.ogImage ?? "/og/default.png";
@@ -21,6 +26,22 @@ export function postOgImage(
 ): string {
   if (ogImage) return typeof ogImage === "string" ? ogImage : ogImage.src;
   return FEATURES.dynamicOgImage ? generatedOgPath(postId) : defaultOgImage();
+}
+
+/**
+ * Social image for a book cover (without `chapterSlug`) or a chapter: the one
+ * in its frontmatter, the generated one if dynamic images are enabled, or the
+ * site default.
+ */
+export function bookOgImage(
+  bookId: string,
+  chapterSlug?: string,
+  ogImage?: ImageMetadata | string,
+): string {
+  if (ogImage) return typeof ogImage === "string" ? ogImage : ogImage.src;
+  return FEATURES.dynamicOgImage
+    ? `/og/${bookOgRoute(bookId, chapterSlug)}.png`
+    : defaultOgImage();
 }
 
 /** Turns a path into an absolute site URL. */

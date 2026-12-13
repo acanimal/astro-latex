@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import DraftMark from "../components/DraftMark.astro";
 import { formatMonth, t } from "../i18n.ts";
 import { getPublishedPosts } from "../lib/content.ts";
 import { groupByYearMonth, isUnpublished } from "../lib/posts.ts";
@@ -25,7 +26,7 @@ const monthName = (year: number, month: number) =>
                 <span class="day">{day}</span>
                 <span>
                   <a href={`/posts/${post.id}/`}>{post.data.title}</a>
-                  {isUnpublished(post) && <em> ({t("post.draft")})</em>}
+                  {isUnpublished(post) && <DraftMark />}
                 </span>
               </li>
             ))}

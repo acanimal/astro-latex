@@ -1,0 +1,87 @@
+---
+import type { GetStaticPaths } from "astro";
+import { render } from "astro:content";
+import Base from "../../../layouts/Base.astro";
+import BookToc from "../../../components/BookToc.astro";
+import Document from "../../../components/Document.astro";
+import { mdxComponents } from "../../../components/mdx/index.ts";
+import { SITE } from "../../../config.ts";
+import { isBookUnpublished } from "../../../lib/books.ts";
+import { getPublishedBooks } from "../../../lib/content.ts";
+import { absoluteUrl, bookOgImage } from "../../../lib/seo.ts";
+
+export const getStaticPaths = (async () => {
+  const books = await getPublishedBooks();
+  return Promise.all(
+    books.map(async ({ book, chapters }) => ({
+      params: { book: book.id },
+      props: {
+        book,
+        // The contents list each chapter's sections, so render them all.
+        toc: await Promise.all(
+          chapters.map(async (chapter) => ({
+            chapter,
+            headings: (await render(chapter)).headings,
+          })),
+        ),
+      },
+    })),
+  );
+}) satisfies GetStaticPaths;
+
+type Props = Awaited<ReturnType<typeof getStaticPaths>>[number]["props"];
+
+const { book, toc } = Astro.props;
+const { Content } = await render(book);
+const { title, subtitle, author, description } = book.data;
+
+const site = Astro.site ?? SITE.url;
+const url = absoluteUrl(`/books/${book.id}/`, site);
+const ogImage = bookOgImage(book.id, undefined, book.data.ogImage);
+const draft = isBookUnpublished(toc.map(({ chapter }) => chapter));
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Book",
+  name: title,
+  alternativeHeadline: subtitle,
+  description,
+  url,
+  mainEntityOfPage: url,
+  image: absoluteUrl(ogImage, site),
+  inLanguage: SITE.locale,
+  author: { "@type": "Person", name: author },
+  hasPart: toc.map(({ chapter }) => ({
+    "@type": "Chapter",
+    name: chapter.data.title,
+    position: chapter.label ?? undefined,
+    url: absoluteUrl(`/books/${book.id}/${chapter.slug}/`, site),
+  })),
+};
+---
+
+<Base
+  title={title}
+  description={description}
+  ogImage={ogImage}
+  author={author}
+  noindex={draft}
+  jsonLd={jsonLd}
+>
+  <Document
+    class="book-cover"
+    documentClass="book"
+    classOptions={book.data.classoptions}
+    title={title}
+    subtitle={subtitle}
+    author={author}
+    description={description}
+    headings={[]}
+    showToc={false}
+    searchable={false}
+    draft={draft}
+  >
+    <Content components={mdxComponents} />
+    <BookToc slot="after" chapters={toc} />
+  </Document>
+</Base>

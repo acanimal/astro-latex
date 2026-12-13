@@ -29,24 +29,24 @@ El cuerpo del texto SHALL tener una medida máxima equivalente a la de `article`
 - **THEN** el texto se adapta al ancho sin desbordamiento horizontal
 
 ### Requirement: Encabezados numerados
-Los encabezados de sección del contenido de un post SHALL mostrar numeración jerárquica automática (1, 1.1, 1.1.1) con tamaños y pesos equivalentes a `\section`, `\subsection` y `\subsubsection`.
+En los documentos de clase `article`, los encabezados de sección del contenido SHALL mostrar numeración jerárquica automática (1, 1.1, 1.1.1) con tamaños y pesos equivalentes a `\section`, `\subsection` y `\subsubsection`. La numeración de las clases `report` y `letter` la define la capability `document-classes`.
 
 #### Scenario: Secciones anidadas
-- **WHEN** un post tiene dos `##` y bajo el segundo un `###`
+- **WHEN** un post `article` tiene dos `##` y bajo el segundo un `###`
 - **THEN** se muestran como "1", "2" y "2.1"
 
 ### Requirement: Cabecera de título
-Cada post SHALL comenzar con una cabecera centrada estilo `\maketitle`: título grande, autor y fecha debajo; si tiene descripción, SHALL mostrarse a continuación como resumen con el rótulo "Resumen"/"Abstract" en negrita centrado y márgenes reducidos.
+Cada documento de clase `article` SHALL comenzar con una cabecera centrada estilo `\maketitle`: título grande y, debajo, autor y fecha; si tiene descripción, SHALL mostrarse a continuación como resumen con el rótulo "Resumen"/"Abstract" en negrita centrado y márgenes reducidos. La cabecera de `report` y `letter` la define la capability `document-classes`.
 
 #### Scenario: Post con descripción
-- **WHEN** se visita un post con `description`
+- **WHEN** se visita un post `article` con `description`
 - **THEN** aparece el título centrado, autor, fecha y un bloque de resumen rotulado
 
 ### Requirement: Índice de contenidos
-Cuando el índice está activado en la configuración, cada post con al menos dos secciones SHALL mostrar tras el resumen un índice con las secciones numeradas, sangrado por nivel y con puntos guía hasta el margen derecho, cada entrada enlazada a su sección, salvo que el post defina `hideToc: true`.
+Cuando el índice está activado en la configuración, cada documento `article` o `report` con al menos dos secciones de primer nivel SHALL mostrar tras el resumen un índice con las secciones numeradas, sangrado por nivel y con puntos guía hasta el margen derecho, cada entrada enlazada a su sección, salvo que defina `hideToc: true`. Las cartas no muestran índice.
 
 #### Scenario: Índice por defecto
-- **WHEN** un post sin `hideToc` tiene tres secciones
+- **WHEN** un post `article` sin `hideToc` tiene tres secciones
 - **THEN** aparece el índice rotulado con tres entradas numeradas que enlazan a sus anclas
 
 #### Scenario: Índice oculto en un post
@@ -55,6 +55,10 @@ Cuando el índice está activado en la configuración, cada post con al menos do
 
 #### Scenario: Post corto
 - **WHEN** un post tiene una sola sección o ninguna
+- **THEN** no se muestra el índice
+
+#### Scenario: Carta
+- **WHEN** un post `letter` tiene tres secciones
 - **THEN** no se muestra el índice
 
 ### Requirement: Tablas estilo booktabs
@@ -90,11 +94,15 @@ Las citas en bloque SHALL mostrarse con márgenes laterales como `quote`, las li
 - **THEN** aparece un superíndice enlazado y la nota al final, precedida de una regla corta
 
 ### Requirement: Estructura común del sitio
-Todas las páginas SHALL compartir una cabecera con el nombre del sitio en versalitas y la navegación (posts, etiquetas, archivo y búsqueda si están activados, y páginas), y un pie discreto, manteniendo la estética del documento.
+Todas las páginas SHALL compartir una cabecera con el nombre del sitio en versalitas y la navegación (posts, libros si hay alguno publicado, etiquetas, archivo y búsqueda si están activados, y páginas), y un pie discreto, manteniendo la estética del documento.
 
 #### Scenario: Navegación visible
 - **WHEN** se visita cualquier página
 - **THEN** la cabecera muestra el nombre del sitio en versalitas enlazado a la portada y los enlaces de navegación
+
+#### Scenario: Sin libros
+- **WHEN** no hay ningún libro publicado
+- **THEN** la navegación no muestra el enlace "Libros"
 
 ### Requirement: Ayudas de navegación
 Cada página SHALL empezar con un enlace "Saltar al contenido" visible al recibir el foco, y todo elemento interactivo MUST mostrar un indicador de foco visible. Cada post SHALL incluir un enlace "Volver arriba" al final y, cuando el botón volver está activado, un enlace "Volver" al principio que lleva a la página anterior o, si no la hay, a la lista de posts.

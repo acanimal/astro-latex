@@ -2,7 +2,9 @@
 import type { GetStaticPaths } from "astro";
 import { render } from "astro:content";
 import Base from "../layouts/Base.astro";
+import Document from "../components/Document.astro";
 import { mdxComponents } from "../components/mdx/index.ts";
+import { FEATURES, SITE } from "../config.ts";
 import { getPages, type Page } from "../lib/content.ts";
 
 export const getStaticPaths = (async () => {
@@ -14,23 +16,44 @@ interface Props {
   page: Page;
 }
 const { page } = Astro.props;
-const { Content } = await render(page);
+const { Content, headings } = await render(page);
 const ogImage =
   typeof page.data.ogImage === "string"
     ? page.data.ogImage
     : page.data.ogImage?.src;
+const { documentclass, classoptions, title, description } = page.data;
 ---
 
 <Base
-  title={page.data.title}
-  description={page.data.description}
+  title={title}
+  description={description}
   canonicalURL={page.data.canonicalURL}
   ogImage={ogImage}
 >
-  <article>
-    <h1 class="page-title">{page.data.title}</h1>
-    <div class="prose">
+  {documentclass ? (
+    // A page with a class is typeset like a document of that class, by the
+    // site author and without a date.
+    <Document
+      documentClass={documentclass}
+      classOptions={classoptions}
+      title={title}
+      author={SITE.author}
+      description={description}
+      headings={headings}
+      showToc={FEATURES.toc}
+      searchable={false}
+      date={page.data.date}
+      letter={page.data}
+    >
       <Content components={mdxComponents} />
-    </div>
-  </article>
+    </Document>
+  ) : (
+    // Without a class the page keeps its plain look (\section*).
+    <article>
+      <h1 class="page-title">{title}</h1>
+      <div class="prose">
+        <Content components={mdxComponents} />
+      </div>
+    </article>
+  )}
 </Base>

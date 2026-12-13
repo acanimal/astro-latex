@@ -588,6 +588,31 @@ pre {
   padding: 0 0.5em;
 }
 
+/*
+ * Inline "(draft)" after the link to an unpublished entry, the same in every
+ * list: post lists, archives, book contents and chapter navigation.
+ */
+.draft-mark {
+  margin-left: 0.4em;
+  font-family: var(--font-caps);
+  font-size: 0.8rem;
+  font-style: normal;
+  font-weight: 400;
+  text-transform: lowercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.draft-mark::before {
+  content: "(";
+}
+.draft-mark::after {
+  content: ")";
+}
+.toc .draft-mark {
+  flex: none;
+}
+
 .abstract {
   margin: 0 auto 1.8rem;
   max-width: calc(var(--measure) - 6em);
@@ -711,6 +736,207 @@ pre {
   clear: both;
 }
 
+/* ---------- report class ---------- */
+
+/* Title page: \maketitle and the abstract fill most of the window. */
+[data-class="report"] .titlepage {
+  min-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+[data-class="report"] .titlepage .maketitle {
+  margin-top: 0;
+}
+
+/*
+ * Each `##` is a \chapter: "Chapter N" above the title. Only direct children
+ * of the body, so the footnotes heading is left alone. The theorem counter
+ * restarts in every chapter.
+ */
+[data-class="report"] .post-body {
+  counter-reset: sec thm;
+}
+[data-class="report"] .post-body > h2 {
+  /* `counter-set`, not a reset: `thm` already lives on `.post-body`. */
+  counter-set: thm 0;
+  font-size: 2.074rem; /* \huge */
+  margin: 2.2em 0 1em;
+}
+[data-class="report"] .post-body > h2::before {
+  content: var(--chapter-label) " " counter(sec);
+  display: block;
+  margin: 0 0 0.7em;
+  font-size: 0.833em; /* \LARGE relative to the title */
+}
+[data-class="report"] .thm-num::before {
+  content: counter(sec) "." counter(thm);
+}
+
+/* ---------- book class ---------- */
+
+/* Cover: \maketitle with a subtitle. */
+.maketitle .subtitle {
+  font-size: 1.2rem; /* \large */
+  margin: -0.4rem 0 1rem;
+}
+
+/*
+ * Chapter heading, like a \chapter in report: "Chapter N" (or "Appendix X")
+ * above a \huge title. The label and number come from `--chapter-label` and
+ * `--chapter-num`, set by the layout; front matter shows only the title.
+ */
+[data-class="book"] .chapter-head {
+  text-align: left;
+  margin: 2.2rem 0 2rem;
+}
+[data-class="book"] .chapter-head h1 {
+  font-size: 2.074rem; /* \huge */
+  margin: 0 0 1rem;
+}
+[data-class="book"] .chapter-head h1::before {
+  content: var(--chapter-label) " " var(--chapter-num);
+  display: block;
+  margin: 0 0 0.7em;
+  font-size: 0.833em; /* \LARGE relative to the title */
+}
+[data-matter="front"] .chapter-head h1::before {
+  content: none;
+}
+
+/*
+ * Sections and theorems are numbered within the chapter: N.1, N.1.1 and
+ * Theorem N.1 (A.1 in appendices). `secnumdepth` is 2, so `####` has no
+ * number, and front matter is not numbered at all.
+ */
+[data-class="book"] .numbered h2::before {
+  content: var(--chapter-num) "." counter(sec);
+}
+[data-class="book"] .numbered h3::before {
+  content: var(--chapter-num) "." counter(sec) "." counter(subsec);
+}
+[data-class="book"] .numbered h4::before {
+  content: none;
+}
+[data-class="book"] .thm-num::before {
+  content: var(--chapter-num) "." counter(thm);
+}
+[data-matter="front"] .numbered :is(h2, h3)::before {
+  content: none;
+}
+[data-matter="front"] .thm-num::before {
+  content: counter(thm);
+}
+[data-class="book"] .numbered .footnotes h2::before {
+  content: none;
+}
+
+/* Previous / next chapter. */
+.chapter-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5em;
+  margin: 2.5rem 0 0;
+  padding-top: 0.8rem;
+  border-top: 0.4pt solid var(--ink);
+}
+.chapter-nav a {
+  display: flex;
+  flex-direction: column;
+  max-width: 48%;
+}
+.chapter-nav .next {
+  margin-left: auto;
+  text-align: right;
+}
+.chapter-nav .dir {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+/* Cover: the contents follow the text of `index.md`. */
+.book-toc {
+  margin-top: 2.5rem;
+}
+
+/* List of books. */
+.book-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.book-list li {
+  margin: 0 0 1.4rem;
+}
+.book-list .book-title {
+  font-size: 1.2rem;
+}
+.book-list .book-meta {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.book-list .book-desc {
+  display: block;
+  margin-top: 0.2rem;
+}
+
+/* ---------- letter class ---------- */
+
+/*
+ * Layout of letter.cls: the sender's address and the date as a block pushed to
+ * the right, the recipient on the left, and the closing and signature indented
+ * by half the text width (\longindentation).
+ */
+.letterhead {
+  margin: 1.5rem 0 0;
+}
+.letter-from {
+  width: fit-content;
+  max-width: 60%;
+  margin-left: auto;
+}
+.letter-address,
+.letter-to {
+  white-space: pre-line;
+  margin: 0;
+}
+.letter-date {
+  margin: 0.6em 0 0; /* \smallskip */
+}
+.letter-to {
+  margin-top: 2em; /* \bigskip */
+}
+.letter-subject {
+  font-family: var(--font-roman);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: inherit;
+  margin: 2em 0 0;
+  hyphens: manual;
+}
+.letter-opening {
+  margin: 1.5em 0 1em;
+}
+.letter-closing {
+  margin: 1.5em 0 0 50%;
+}
+.letter-closing p {
+  margin: 0;
+}
+.letter-closing .letter-signature {
+  margin-top: 3em; /* room for a handwritten signature */
+}
+
+@media (max-width: 30em) {
+  .letter-from {
+    max-width: none;
+  }
+  .letter-closing {
+    margin-left: 25%;
+  }
+}
+
 /* ---------- TeX and LaTeX logos ---------- */
 
 .tex-logo {
@@ -776,12 +1002,6 @@ pre {
   display: block;
   color: var(--muted);
   font-size: 0.85rem;
-}
-.post-list .draft-mark {
-  font-family: var(--font-caps);
-  text-transform: lowercase;
-  font-size: 0.8rem;
-  color: var(--muted);
 }
 
 .more-link {
@@ -939,10 +1159,55 @@ pre {
   .copy-button,
   .post-nav-top,
   .post-footer,
+  .chapter-nav,
   .site-footer {
     display: none;
   }
   html {
     font-size: 11pt;
+  }
+
+  /* report: title page, contents and every chapter start a new page. */
+  [data-class="report"] .titlepage {
+    break-after: page;
+  }
+  [data-class="report"] .toc {
+    break-before: page;
+  }
+  [data-class="report"] .post-body > h2 {
+    break-before: page;
+  }
+
+  /*
+   * twocolumn option: only the body is set in two columns, so the title, the
+   * abstract and the contents keep the full width. Wide content adapts to the
+   * column instead of overflowing it.
+   */
+  [data-options~="twocolumn"] .post-body {
+    columns: 2;
+    column-gap: 1.5em;
+  }
+  [data-options~="twocolumn"] .post-body pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    overflow: visible;
+  }
+  [data-options~="twocolumn"] .post-body pre code {
+    min-width: 0;
+  }
+  [data-options~="twocolumn"] .post-body table {
+    font-size: 0.85em;
+    overflow-wrap: anywhere;
+  }
+  [data-options~="twocolumn"] .katex-display {
+    font-size: 0.9em;
+    overflow: visible;
+  }
+  [data-options~="twocolumn"] :is(.thm, figure, .code-block) {
+    break-inside: avoid;
+  }
+  /* A \chapter in a two-column report spans both columns. */
+  [data-class="report"][data-options~="twocolumn"] .post-body > h2 {
+    column-span: all;
   }
 }

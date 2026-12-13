@@ -1,0 +1,44 @@
+---
+import type { GetStaticPaths } from "astro";
+import Base from "../../layouts/Base.astro";
+import DraftMark from "../../components/DraftMark.astro";
+import { t } from "../../i18n.ts";
+import { isBookUnpublished, lastPublished } from "../../lib/books.ts";
+import { getPublishedBooks } from "../../lib/content.ts";
+
+/**
+ * `/books/` only exists when there is a published book. This cannot be
+ * decided in `astro.config.mjs`, which does not see the content.
+ */
+export const getStaticPaths = (async () => {
+  const books = await getPublishedBooks();
+  return books.length > 0 ? [{ params: { index: undefined } }] : [];
+}) satisfies GetStaticPaths;
+
+const latest = (chapters: Parameters<typeof lastPublished>[0]) =>
+  lastPublished(chapters)?.getTime() ?? 0;
+
+const books = (await getPublishedBooks()).sort(
+  (a, b) => latest(b.chapters) - latest(a.chapters),
+);
+---
+
+<Base title={t("books.title")}>
+  <h1 class="page-title">{t("books.title")}</h1>
+  <ul class="book-list">
+    {books.map(({ book, chapters }) => (
+      <li>
+        <a class="book-title" href={`/books/${book.id}/`}>
+          {book.data.title}
+        </a>
+        {isBookUnpublished(chapters) && <DraftMark />}
+        <span class="book-meta">
+          {book.data.author} · {t("books.chapters", { n: chapters.length })}
+        </span>
+        {book.data.description && (
+          <span class="book-desc">{book.data.description}</span>
+        )}
+      </li>
+    ))}
+  </ul>
+</Base>
