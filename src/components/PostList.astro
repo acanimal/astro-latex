@@ -17,14 +17,15 @@ const { items, showDescription = false } = Astro.props;
       <span class="post-link">
         <a href={item.href}>{item.title}</a>
         {item.draft && <DraftMark />}
-        {showDescription && item.description && (
-          <span class="post-desc">{item.description}</span>
-        )}
       </span>
       <span class="post-leader" aria-hidden="true" />
       <time datetime={item.date.toISOString()}>
         {formatDate(item.date, item.timezone)}
       </time>
+      {/* On its own line, so the leader always runs from the title to the date. */}
+      {showDescription && item.description && (
+        <span class="post-desc">{item.description}</span>
+      )}
     </li>
   ))}
 </ul>

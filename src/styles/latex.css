@@ -1129,29 +1129,25 @@ pre {
   margin: 0;
   padding: 0;
 }
+/* Title, dotted leader and date on one row; a description spans the row below. */
 .post-list li {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(1em, 1fr) auto;
   align-items: baseline;
-  gap: 0.3em;
+  column-gap: 0.3em;
   margin: 0.35em 0;
 }
-.post-list .post-link {
-  flex: 0 1 auto;
-}
 .post-list .post-leader {
-  flex: 1 1 1em;
   border-bottom: 0.12em dotted var(--muted);
   transform: translateY(-0.25em);
-  min-width: 1em;
 }
 .post-list time {
-  flex: none;
   color: var(--muted);
   font-size: 0.9rem;
   font-variant-numeric: oldstyle-nums;
 }
 .post-list .post-desc {
-  display: block;
+  grid-column: 1 / -1;
   color: var(--muted);
   font-size: 0.85rem;
 }
