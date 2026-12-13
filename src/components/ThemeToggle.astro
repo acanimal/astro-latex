@@ -1,41 +1,107 @@
 ---
+import { FEATURES } from "../config.ts";
 import { t } from "../i18n.ts";
+
+// `t` leaves unknown placeholders in place, so this keeps `{current}` and
+// `{next}` for the client script to fill in.
+const label = t("theme.label");
 ---
 
 <button
   type="button"
   class="theme-toggle"
   hidden
-  aria-label={t("theme.toggle")}
+  data-label={label}
+  data-default-theme={FEATURES.defaultTheme}
+  data-auto={t("theme.auto")}
+  data-default={t("theme.default")}
+  data-default-named={t("theme.defaultNamed")}
   data-light={t("theme.light")}
+  data-sepia={t("theme.sepia")}
   data-dark={t("theme.dark")}
 >
   <span aria-hidden="true" class="theme-toggle-label"></span>
 </button>
 
 <script>
+  type Choice = "auto" | "light" | "sepia" | "dark";
+
+  /** Order in which the button cycles through the choices. */
+  const CYCLE: Choice[] = ["auto", "light", "sepia", "dark"];
+
   const root = document.documentElement;
-  for (const button of document.querySelectorAll<HTMLButtonElement>(
-    ".theme-toggle",
-  )) {
-    const label = button.querySelector(".theme-toggle-label")!;
-    const render = () => {
-      const dark = root.dataset.theme === "dark";
-      // Show the mode the button will switch to.
-      label.textContent = dark ? button.dataset.light! : button.dataset.dark!;
-      button.setAttribute("aria-pressed", String(dark));
-    };
+  const systemDark = matchMedia("(prefers-color-scheme: dark)");
+
+  /** The site's default theme, used while the reader has not chosen one. */
+  const defaultTheme = (document.querySelector<HTMLElement>(".theme-toggle")
+    ?.dataset.defaultTheme ?? "auto") as Choice;
+
+  /** The reader's choice; "auto" when none was applied (e.g. no storage). */
+  const currentChoice = (): Choice => {
+    const choice = root.dataset.themeChoice as Choice | undefined;
+    return choice && CYCLE.includes(choice) ? choice : "auto";
+  };
+
+  const nextChoice = (choice: Choice): Choice =>
+    CYCLE[(CYCLE.indexOf(choice) + 1) % CYCLE.length]!;
+
+  /**
+   * Applies a choice. "auto" means the site's default theme, resolved from
+   * the system preference when that default is "auto" too.
+   */
+  const apply = (choice: Choice) => {
+    const theme = choice === "auto" ? defaultTheme : choice;
+    root.dataset.themeChoice = choice;
+    root.dataset.theme =
+      theme === "auto" ? (systemDark.matches ? "dark" : "light") : theme;
+  };
+
+  const buttons = [
+    ...document.querySelectorAll<HTMLButtonElement>(".theme-toggle"),
+  ];
+
+  const render = () => {
+    const choice = currentChoice();
+    for (const button of buttons) {
+      const { dataset } = button;
+      // With a fixed default theme, the "auto" step is called "default" and
+      // its accessible name says which theme that is.
+      const fixed = defaultTheme !== "auto";
+      const name = (c: Choice) =>
+        c === "auto" && fixed ? dataset.default! : dataset[c]!;
+      const longName = (c: Choice) =>
+        c === "auto" && fixed
+          ? dataset.defaultNamed!.replace("{theme}", dataset[defaultTheme]!)
+          : name(c);
+      const text = dataset
+        .label!.replace("{current}", longName(choice))
+        .replace("{next}", longName(nextChoice(choice)));
+      button.querySelector(".theme-toggle-label")!.textContent = name(choice);
+      button.setAttribute("aria-label", text);
+      button.title = text;
+    }
+  };
+
+  for (const button of buttons) {
     button.hidden = false;
-    render();
     button.addEventListener("click", () => {
-      const next = root.dataset.theme === "dark" ? "light" : "dark";
-      root.dataset.theme = next;
+      const choice = nextChoice(currentChoice());
+      apply(choice);
       try {
-        localStorage.setItem("theme", next);
+        if (choice === "auto") localStorage.removeItem("theme");
+        else localStorage.setItem("theme", choice);
       } catch {
         /* ignore */
       }
       render();
     });
   }
+
+  // In auto with an "auto" default, follow the system while the page is open.
+  systemDark.addEventListener("change", () => {
+    if (currentChoice() === "auto" && defaultTheme === "auto") apply("auto");
+  });
+
+  apply(currentChoice());
+  render();
 </script>

@@ -13,7 +13,7 @@ import {
 import { FEATURES, SITE } from "./src/config.ts";
 import { t } from "./src/i18n.ts";
 import { transformerTitle } from "./src/lib/shiki.ts";
-import { latexDark, latexLight } from "./src/lib/shiki-themes.ts";
+import { latexDark, latexLight, latexSepia } from "./src/lib/shiki-themes.ts";
 
 /** Adds `/archives/` and `/search/` only when enabled in the configuration. */
 function optionalRoutes() {
@@ -67,7 +67,7 @@ export default defineConfig({
       },
     }),
     shikiConfig: {
-      themes: { light: latexLight, dark: latexDark },
+      themes: { light: latexLight, dark: latexDark, sepia: latexSepia },
       defaultColor: false,
       transformers: [
         transformerMetaHighlight(),

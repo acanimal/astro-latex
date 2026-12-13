@@ -1,7 +1,7 @@
 /**
- * Sober code themes in the style of the LaTeX `listings` package: bold
- * keywords, italic comments and few colors, all with WCAG AA contrast against
- * the code background and highlighted lines.
+ * Sober code themes (light, dark and sepia) in the style of the LaTeX
+ * `listings` package: bold keywords, italic comments and few colors, all with
+ * WCAG AA contrast against the code background and highlighted lines.
  */
 import type { ThemeRegistration } from "shiki";
 
@@ -124,4 +124,15 @@ export const latexDark = makeTheme("latex-dark", "dark", {
   func: "#a9cbff",
   type: "#d2c0f5",
   tag: "#a9cbff",
+});
+
+export const latexSepia = makeTheme("latex-sepia", "light", {
+  fg: "#3b2f1e",
+  bg: "#ebe0c6",
+  comment: "#6b5a42",
+  string: "#3f5a1f",
+  constant: "#8a3500",
+  func: "#1f4a78",
+  type: "#5e2f78",
+  tag: "#1f4a78",
 });

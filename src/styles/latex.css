@@ -1,6 +1,7 @@
 /*
  * LaTeX document look (article class).
- * Colors live in variables for light and dark modes.
+ * Colors live in variables, redefined for each theme: light (default),
+ * dark and sepia.
  */
 
 :root {
@@ -63,6 +64,23 @@
     --error: #ff9b9b;
     color-scheme: dark;
   }
+}
+
+/* Sepia, a warm reading theme. Only chosen explicitly, never from the system. */
+:root[data-theme="sepia"] {
+  --paper: #f4ecd8;
+  --ink: #3b2f1e;
+  --muted: #6b5a42;
+  --rule: #3b2f1e;
+  --rule-light: #cbbd9c;
+  --link: #7a3b12;
+  --code-bg: #ebe0c6;
+  --mark: #ecdca0;
+  --diff-add: #d9e3bd;
+  --diff-remove: #efcfbd;
+  --focus: #7a3b12;
+  --error: #a3161a;
+  color-scheme: light;
 }
 
 /* ---------- Base ---------- */
@@ -481,6 +499,12 @@ pre {
     font-style: var(--shiki-dark-font-style, inherit);
     font-weight: var(--shiki-dark-font-weight, inherit);
   }
+}
+:root[data-theme="sepia"] .astro-code,
+:root[data-theme="sepia"] .astro-code span {
+  color: var(--shiki-sepia);
+  font-style: var(--shiki-sepia-font-style, inherit);
+  font-weight: var(--shiki-sepia-font-weight, inherit);
 }
 
 .copy-button {

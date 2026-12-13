@@ -62,20 +62,35 @@ const jsonLd =
     : null);
 
 const themeToggle = FEATURES.themeToggle;
+const defaultTheme = FEATURES.defaultTheme;
 
-// Apply the saved mode before first paint to avoid a flash.
+// A fixed default theme is rendered into the HTML, so it also applies without
+// JavaScript. With "auto" there is no attribute and the CSS follows the system.
+const staticTheme = defaultTheme === "auto" ? undefined : defaultTheme;
+
+// Apply the saved theme before first paint to avoid a flash. `data-theme` is
+// the theme in use; `data-theme-choice` is the reader's choice, where "auto"
+// (nothing saved, or an unknown value) means the site's default theme, which
+// follows the system preference when it is "auto" itself.
 const THEME_SCRIPT = `try {
+  const root = document.documentElement;
+  const fallback = ${JSON.stringify(defaultTheme)};
   const saved = localStorage.getItem("theme");
-  document.documentElement.dataset.theme =
-    saved === "light" || saved === "dark"
-      ? saved
-      : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  const choice = ["light", "sepia", "dark"].includes(saved) ? saved : "auto";
+  root.dataset.themeChoice = choice;
+  root.dataset.theme =
+    choice !== "auto"
+      ? choice
+      : fallback !== "auto"
+        ? fallback
+        : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 } catch {}`;
 ---
 
 <!doctype html>
 <html
   lang={SITE.locale}
+  data-theme={staticTheme}
   data-copy={t("code.copy")}
   data-copied={t("code.copied")}
   data-copy-failed={t("code.copyFailed")}

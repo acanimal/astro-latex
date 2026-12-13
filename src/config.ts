@@ -48,6 +48,11 @@ export interface FeaturesConfig {
   backButton: boolean;
   toc: boolean;
   themeToggle: boolean;
+  /**
+   * Theme for readers who have not chosen one. "auto" follows the system
+   * preference (light or dark); any other value is used regardless of it.
+   */
+  defaultTheme: "auto" | "light" | "sepia" | "dark";
 }
 
 export interface SocialLink {
@@ -91,6 +96,7 @@ export const FEATURES = {
   backButton: true,
   toc: true,
   themeToggle: true,
+  defaultTheme: "auto",
 } satisfies FeaturesConfig;
 
 export const SOCIALS: SocialLink[] = [

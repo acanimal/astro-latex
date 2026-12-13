@@ -26,11 +26,11 @@ Los datos del sitio (URL, título, autor, descripción, idioma, zona horaria, im
 - **THEN** la portada no muestra capítulos
 
 ### Requirement: Funcionalidades activables
-La configuración SHALL ofrecer interruptores para búsqueda, archivo, imágenes sociales dinámicas, enlace a la fuente, botón volver, índice de contenidos y selector de modo claro/oscuro, todos activados por defecto salvo el enlace a la fuente.
+La configuración SHALL ofrecer interruptores para búsqueda, archivo, imágenes sociales dinámicas, enlace a la fuente, botón volver, índice de contenidos y selector de tema (claro, sepia y oscuro), todos activados por defecto salvo el enlace a la fuente. También SHALL permitir elegir el tema por defecto, que vale automático si no se cambia.
 
 #### Scenario: Valores por defecto
 - **WHEN** no se modifica ningún interruptor
-- **THEN** están disponibles búsqueda, archivo, imágenes dinámicas, botón volver, índice y selector de modo, y no se muestra el enlace a la fuente
+- **THEN** están disponibles búsqueda, archivo, imágenes dinámicas, botón volver, índice y selector de tema, el tema por defecto es automático y no se muestra el enlace a la fuente
 
 ### Requirement: Desactivar una funcionalidad la elimina por completo
 Una funcionalidad desactivada MUST desaparecer del sitio construido: sin rutas, sin enlaces en la navegación, sin entradas en el sitemap y sin recursos asociados.

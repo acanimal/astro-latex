@@ -11,7 +11,7 @@ An [Astro](https://astro.build) 7 theme for a personal blog that reads like a do
 - **Content**: posts and pages in Markdown/MDX, drafts, scheduled posts, featured posts, pagination, tags and an archive.
 - **Static search** with Pagefind, RSS feed and sitemap.
 - **SEO**: Open Graph/Twitter metadata, JSON-LD and generated social images that look like a LaTeX title page.
-- **Light/dark mode** without a flash; works without JavaScript.
+- **Light, sepia and dark themes**, following the system by default, without a flash; works without JavaScript.
 - **Language**: UI in English (default) or Spanish.
 
 Several features are inspired by [AstroPaper](https://github.com/satnaing/astro-paper).
@@ -30,7 +30,7 @@ The theme documents itself. **The astro-latex Manual** is a book typeset with th
 | [5. Typography and code](src/content/books/manual/05-typography-and-code.mdx)         | Prose elements, footnotes, code blocks                                     |
 | [6. Books](src/content/books/manual/06-books.mdx)                                     | Books and chapters, front matter and appendices, publishing in instalments |
 | [7. SEO, sharing, search and feeds](src/content/books/manual/07-seo-search-feeds.mdx) | Metadata, social images, RSS, sitemap, search, archive                     |
-| [8. Customizing and deploying](src/content/books/manual/08-customizing.mdx)           | Styles, fonts, dark mode, languages, scripts, deployment                   |
+| [8. Customizing and deploying](src/content/books/manual/08-customizing.mdx)           | Styles, fonts, themes, languages, scripts, deployment                      |
 | [A. Reference](src/content/books/manual/09-reference.mdx)                             | Every configuration key and frontmatter field in tables                    |
 
 The sample posts show the features in use and link to the chapter that explains each one.
@@ -118,7 +118,8 @@ Everything is configured in `src/config.ts`. See [Chapter 1](src/content/books/m
 | `FEATURES.editPost.enabled` | `false`                 | "View source" link, built from `FEATURES.editPost.url`  |
 | `FEATURES.backButton`       | `true`                  | "Back" link at the top of each post                     |
 | `FEATURES.toc`              | `true`                  | Table of contents in posts                              |
-| `FEATURES.themeToggle`      | `true`                  | Light/dark toggle                                       |
+| `FEATURES.themeToggle`      | `true`                  | Theme toggle: auto, light, sepia, dark                  |
+| `FEATURES.defaultTheme`     | `"auto"`                | Theme before the reader chooses; `"auto"` = system      |
 | `SOCIALS`                   | two examples            | Profiles in the footer                                  |
 | `SHARE_LINKS`               | three examples          | Share links under each post, with `{url}` and `{title}` |
 

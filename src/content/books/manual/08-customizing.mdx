@@ -1,6 +1,6 @@
 ---
 title: Customizing and deploying
-description: Changing the look, colors, fonts and code themes, light and dark mode, the language of the interface, the project structure, development scripts and deployment.
+description: Changing the look, colors, fonts and code themes, the light, sepia and dark themes, the language of the interface, the project structure, development scripts and deployment.
 pubDate: 2026-11-01
 ---
 
@@ -30,7 +30,7 @@ src/assets/fonts/         ← Latin Modern as OTF, for generating social images
 
 ## The look
 
-All styling lives in `src/styles/latex.css`. Its first lines define CSS variables for the light mode, and the following blocks redefine them for the dark mode:
+All styling lives in `src/styles/latex.css`. Its first lines define CSS variables for the light theme, and the following blocks redefine them for the dark and sepia themes:
 
 | Variable | Use |
 | --- | --- |
@@ -48,7 +48,7 @@ All styling lives in `src/styles/latex.css`. Its first lines define CSS variable
 | `--parindent` | Paragraph indent, `1.5em` by default |
 | `--font-roman`, `--font-display`, `--font-caps`, `--font-mono` | Font stacks |
 
-Change a variable in all three places where it is defined (light mode, dark mode chosen with the toggle, and dark mode from the system preference) to keep the modes consistent. The base font size is 125% of the browser's, so that 10 pt on paper corresponds to about 20 pixels on screen.
+A color variable is defined in four places: the light theme, the dark theme chosen with the toggle, the dark theme from the system preference, and the sepia theme. Change the two dark blocks together so that they stay identical, and keep every theme readable: `tests/theme-contrast.test.ts` fails if a text color falls below WCAG AA contrast against the page or code background. The base font size is 125% of the browser's, so that 10 pt on paper corresponds to about 20 pixels on screen.
 
 The rest of the file is organized by component: base elements, prose, headings and their numbering, code, math, theorems, the document classes (scoped with `[data-class="report"]`, `[data-class="letter"]` and `[data-class="book"]`), lists and navigation, and the print styles at the end.
 
@@ -58,11 +58,29 @@ Latin Modern is self-hosted, so no font service is contacted. The browser loads 
 
 ### Code colors
 
-The colors of code blocks are two Shiki themes, `latexLight` and `latexDark`, defined in `src/lib/shiki-themes.ts`. They imitate the `listings` package: bold keywords, italic comments and few colors, all with WCAG AA contrast. Each theme is a small palette of foreground, background, comment, string, constant, function, type and tag colors, so changing it only takes a few hex values.
+The colors of code blocks are three Shiki themes, `latexLight`, `latexDark` and `latexSepia`, defined in `src/lib/shiki-themes.ts`. They imitate the `listings` package: bold keywords, italic comments and few colors, all with WCAG AA contrast. Each theme is a small palette of foreground, background, comment, string, constant, function, type and tag colors, so changing it only takes a few hex values.
 
-## Light and dark mode
+## Light, sepia and dark themes
 
-The site has a light and a dark mode. By default it follows the reader's system preference. With `FEATURES.themeToggle` on, a button in the header switches between them, and the choice is saved in the browser and applied before the page is painted, so there is no flash of the wrong mode. Without JavaScript, or with the toggle disabled, the site follows the system preference.
+The site has three themes: light, dark and sepia, a warm paper tone for long reading sessions. A reader who has not chosen one sees the **default theme**, set with `FEATURES.defaultTheme`:
+
+- `"auto"`, the default, uses the light or the dark theme according to the reader's system preference, and follows it if it changes while the page is open. Sepia is never chosen automatically.
+- `"light"`, `"sepia"` or `"dark"` uses that theme whatever the system prefers. To make every reader start in sepia, set `defaultTheme: "sepia"`.
+
+With `FEATURES.themeToggle` on, a button in the header shows the current choice and cycles through the default step, light, sepia and dark. The default step is called "auto" when `defaultTheme` is `"auto"` and "default" otherwise; in that case its accessible name says which theme it is, such as "default (sepia)". An explicit choice is saved in the browser and applied before the page is painted, so there is no flash of the wrong theme. Going back to the default step forgets it.
+
+With a fixed default theme, the default step and the explicit choice of the same theme look alike, but they are not the same: a reader on the default step follows the site, so they see the new theme if you later change `defaultTheme`, while a reader who chose sepia explicitly keeps sepia.
+
+Without JavaScript, or with the toggle disabled, readers see the default theme: the system preference with `"auto"`, or the configured theme otherwise.
+
+### Adding a theme
+
+Each theme is identified by the value of the `data-theme` attribute of the `<html>` element. To add one, for example `night`:
+
+1. Add a `:root[data-theme="night"]` block with every color variable to `src/styles/latex.css`, next to the sepia block.
+2. Add a Shiki theme with `makeTheme` in `src/lib/shiki-themes.ts`, with the same background as `--code-bg`; register it in `shikiConfig.themes` in `astro.config.mjs` as `night`; and copy the sepia rule for `.astro-code` in `latex.css`, replacing `sepia` with `night`.
+3. Add `"night"` to the list of saved themes in the script of `src/layouts/Base.astro` and to `CYCLE` in `src/components/ThemeToggle.astro`, add a `data-night` attribute to the button, add a `theme.night` name to both languages in `src/i18n.ts`, and add `"night"` to the `defaultTheme` type in `src/config.ts`.
+4. Add the theme to `THEMES` and `CODE_THEMES` in `tests/theme-contrast.test.ts` and run `npm test` to check its contrast.
 
 ## Navigation and reading aids
 

@@ -7,7 +7,7 @@ matter: front
 
 _astro-latex_ is a theme for [Astro](https://astro.build) that turns a personal blog into something that reads like a document typeset with LaTeX. Text is set in Latin Modern, justified and hyphenated, with indented paragraphs and numbered sections. Formulas are typeset with KaTeX at build time, and theorem-like environments are numbered automatically. The whole site is static HTML that works without JavaScript.
 
-The theme is more than a look. A post can choose a LaTeX document class (`article`, `report` or `letter`), long works can be published as books with numbered chapters, and the site has search, an RSS feed, a sitemap, generated social images and a light and dark mode.
+The theme is more than a look. A post can choose a LaTeX document class (`article`, `report` or `letter`), long works can be published as books with numbered chapters, and the site has search, an RSS feed, a sitemap, generated social images and light, sepia and dark themes.
 
 ## How this manual is organized
 

@@ -77,6 +77,7 @@ export const FEATURES = {
   backButton: true,
   toc: true,
   themeToggle: true,
+  defaultTheme: "auto",
 } satisfies FeaturesConfig;
 ```
 
@@ -101,7 +102,9 @@ The link of this chapter would then point to `https://github.com/user/blog/edit/
 
 `toc` shows a table of contents, with dot leaders and section numbers, at the top of every post that has at least two top-level sections. A post can hide its own with `hideToc: true`. Book chapters do not have one: the book's cover lists the sections of every chapter instead.
 
-`themeToggle` adds a button to the header to switch between light and dark mode, and remembers the choice. With it off, the site follows the reader's system preference. See Chapter 8.
+`themeToggle` adds a button to the header that cycles through the auto, light, sepia and dark themes, and remembers the choice. With it off, the site follows the reader's system preference with the light and dark themes. See Chapter 8.
+
+`defaultTheme` is the theme of readers who have not chosen one. With `"auto"`, the default, it is light or dark according to the reader's system preference. With `"light"`, `"sepia"` or `"dark"`, every reader starts in that theme whatever their system prefers, also without JavaScript or with `themeToggle` off. A reader's own choice with the toggle still takes precedence. See Chapter 8.
 
 ## Social profiles
 
