@@ -1,0 +1,61 @@
+---
+title: Math and theorem environments
+description: Examples of inline and display formulas, definitions, theorems, lemmas and proofs with automatic numbering.
+pubDate: 2026-11-20
+tags: [math, tex]
+---
+
+This post shows everything related to math. Formulas are typeset at build time with KaTeX, so no JavaScript is needed in the browser.
+
+## Formulas
+
+Euler's identity, $e^{i\pi} + 1 = 0$, links five fundamental constants. As a display formula, the Gaussian integral:
+
+$$
+\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}.
+$$
+
+An aligned system of equations:
+
+$$
+\begin{aligned}
+  \nabla \cdot \mathbf{E} &= \frac{\rho}{\varepsilon_0} \\
+  \nabla \times \mathbf{B} &= \mu_0 \mathbf{J} + \mu_0 \varepsilon_0 \frac{\partial \mathbf{E}}{\partial t}
+\end{aligned}
+$$
+
+If a formula has an error, such as $\foo{x}$, it is highlighted instead of breaking the build.
+
+## Theorems
+
+<Definition>
+  A natural number $p > 1$ is *prime* if its only positive divisors are $1$ and $p$.
+</Definition>
+
+<Theorem title="Pythagoras">
+  In a right triangle with legs $a$, $b$ and hypotenuse $c$, we have $a^2 + b^2 = c^2$.
+</Theorem>
+
+<Lemma>
+  If a prime $p$ divides a product $ab$, then $p$ divides $a$ or $b$.
+</Lemma>
+
+<Proof>
+  If $p \nmid a$, then $\gcd(p, a) = 1$ and by Bézout's identity there are $x, y$ with $px + ay = 1$. Multiplying by $b$, $pbx + aby = b$, and $p$ divides the left-hand side, so $p \mid b$.
+</Proof>
+
+<Corollary>
+  The prime factorization of a natural number is unique up to order.
+</Corollary>
+
+<Remark>
+  Numbering is shared by all environments and restarts at 1 in each post, as with `\newtheorem{lemma}[theorem]{Lemma}`.
+</Remark>
+
+<Example>
+  $12 = 2^2 \cdot 3$, and there is no other way to write it as a product of primes.
+</Example>
+
+<Proof title="Proof of the Pythagorean theorem">
+  Place four copies of the triangle inside a square of side $a + b$. The central gap is a square of side $c$, so $(a+b)^2 = 4 \cdot \tfrac{ab}{2} + c^2$, hence $a^2 + b^2 = c^2$.
+</Proof>

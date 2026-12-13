@@ -1,13 +1,13 @@
 ---
-title: Acerca de
-description: Quién escribe este blog y cómo está hecho.
+title: About
+description: Who writes this blog and how it is made.
 order: 1
 ---
 
-Hola. Escribo sobre matemáticas, tipografía y programación.
+Hello. I write about math, typography and programming.
 
-Este sitio está hecho con [Astro](https://astro.build) y el tema _astro-latex_, que imita la apariencia de un documento compuesto con LaTeX. El texto está en Latin Modern, las fórmulas se componen con KaTeX y no hay rastreadores ni scripts de terceros.
+This site is built with [Astro](https://astro.build) and the _astro-latex_ theme, which imitates the look of a document typeset with LaTeX. The text is set in Latin Modern, formulas are typeset with KaTeX, and there are no trackers or third-party scripts.
 
-## Contacto
+## Contact
 
-Puedes encontrarme en los perfiles enlazados al pie de cada página.
+You can find me on the profiles linked at the bottom of every page.

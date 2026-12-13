@@ -3,7 +3,7 @@
  * the theme.
  */
 
-export type Locale = "es" | "en";
+export type Locale = "en" | "es";
 
 export interface SiteConfig {
   /** Public site URL, without a trailing slash. */
@@ -52,11 +52,11 @@ export interface ShareLink {
 
 export const SITE = {
   url: "https://example.com",
-  title: "Notas en Latin Modern",
+  title: "Notes in Latin Modern",
   author: "Ada Lovelace",
   description:
-    "Un blog personal con aspecto de documento compuesto con LaTeX: matemáticas, código y prosa.",
-  locale: "es",
+    "A personal blog that looks like a document typeset with LaTeX: math, code and prose.",
+  locale: "en",
   timezone: "Europe/Madrid",
   ogImage: undefined,
   googleVerification: undefined,
@@ -73,7 +73,7 @@ export const FEATURES = {
   dynamicOgImage: true,
   editPost: {
     enabled: false,
-    url: "https://github.com/usuario/blog/edit/main/",
+    url: "https://github.com/user/blog/edit/main/",
   },
   backButton: true,
   toc: true,
@@ -81,12 +81,12 @@ export const FEATURES = {
 } satisfies FeaturesConfig;
 
 export const SOCIALS: SocialLink[] = [
-  { name: "GitHub", url: "https://github.com/usuario" },
-  { name: "Mastodon", url: "https://mastodon.social/@usuario" },
+  { name: "GitHub", url: "https://github.com/user" },
+  { name: "Mastodon", url: "https://mastodon.social/@user" },
 ];
 
 export const SHARE_LINKS: ShareLink[] = [
-  { name: "Correo", url: "mailto:?subject={title}&body={url}" },
+  { name: "Email", url: "mailto:?subject={title}&body={url}" },
   {
     name: "Bluesky",
     url: "https://bsky.app/intent/compose?text={title}%20{url}",

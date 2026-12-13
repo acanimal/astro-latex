@@ -1,0 +1,37 @@
+---
+title: Welcome to a blog typeset like an article
+description: An introduction to the astro-latex theme, a personal blog that reads like a document typeset with LaTeX, and a tour of what it can do.
+pubDate: 2026-12-01
+tags: [theme, typography]
+featured: true
+---
+
+This blog imitates the look of a <LaTeX /> `article` document: Latin Modern type, justified text with hyphenation, paragraphs separated by indentation and numbered sections. Everything is generated statically with Astro.
+
+The idea is simple. For decades, <TeX /> has been the benchmark for high-quality typesetting, and many of us associate its look with carefully written texts. Why not read a blog the same way?
+
+## What's included
+
+The theme ships with what you would expect from a personal blog: posts and pages in Markdown or MDX, tags, an archive, search, an RSS feed, a sitemap and dark mode. It also offers math formulas with KaTeX and theorem-like environments.
+
+### Math
+
+You can write inline formulas, such as $a^2 + b^2 = c^2$, or display ones:
+
+$$
+\sum_{n=1}^{\infty} \frac{1}{n^2} = \frac{\pi^2}{6}.
+$$
+
+### Environments
+
+<Theorem title="Euclid">
+  There are infinitely many primes.
+</Theorem>
+
+<Proof>
+  Suppose there were only finitely many, $p_1, \dots, p_k$. The number $p_1 p_2 \cdots p_k + 1$ is not divisible by any of them, which is absurd.
+</Proof>
+
+## Getting started
+
+Edit `src/config.ts` with your title, author and language, delete these sample posts and write your own in `src/content/posts/`. The README explains every option.
