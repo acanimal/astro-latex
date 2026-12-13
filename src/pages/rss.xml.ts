@@ -3,6 +3,7 @@ import type { APIContext } from "astro";
 import { SITE } from "../config.ts";
 import { getPublishedBooks, getPublishedPosts } from "../lib/content.ts";
 import { isPublished } from "../lib/posts.ts";
+import { withBase } from "../lib/url.ts";
 
 export async function GET(context: APIContext) {
   // Even in development, the feed only includes published posts and chapters.
@@ -11,7 +12,7 @@ export async function GET(context: APIContext) {
     title: post.data.title,
     description: post.data.description,
     pubDate: post.data.pubDate,
-    link: `/posts/${post.id}/`,
+    link: withBase(`/posts/${post.id}/`),
     author: post.data.author,
     categories: post.data.tags,
   }));
@@ -24,7 +25,7 @@ export async function GET(context: APIContext) {
           title: `${book.data.title}: ${chapter.data.title}`,
           description: chapter.data.description,
           pubDate: chapter.data.pubDate,
-          link: `/books/${book.id}/${chapter.slug}/`,
+          link: withBase(`/books/${book.id}/${chapter.slug}/`),
           author: chapter.data.author,
         })),
   );
@@ -36,7 +37,8 @@ export async function GET(context: APIContext) {
   return rss({
     title: SITE.title,
     description: SITE.description,
-    site: context.site ?? SITE.url,
+    // The channel link points to the home page, under the base path if any.
+    site: new URL(withBase("/"), context.site ?? SITE.url).toString(),
     customData: `<language>${SITE.locale}</language>`,
     items,
   });

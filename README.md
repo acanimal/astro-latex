@@ -140,6 +140,11 @@ Every frontmatter field of posts, pages, books and chapters is listed in [Append
 
 The output is static: publish the `dist/` folder on any host (Netlify, Cloudflare Pages, GitHub Pages, Vercel…) with `npm run build` as the build command. Remember to change `SITE.url`. To publish scheduled posts on time, trigger a build periodically. See [Chapter 8](src/content/books/manual/08-customizing.mdx).
 
+This repository deploys its own demo to GitHub Pages with [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) on every push to `main`. To do the same in your fork, set _Settings → Pages → Source_ to **GitHub Actions**. Project pages are served under a subpath (`https://<user>.github.io/<repo>/`): the workflow passes it to the build through two environment variables, which you can also use on any other host:
+
+- `SITE_URL` overrides `SITE.url` (e.g. `https://user.github.io`).
+- `BASE_PATH` serves the site under a subpath (e.g. `/repo`); internal links, assets, the feed, the sitemap and search follow it.
+
 ## Licenses
 
 - The theme: [MIT](LICENSE), © 2026 Antonio Santiago (@acanimal). You may use, modify and redistribute it freely, including in forks and derived themes, as long as you keep the copyright and license notice.

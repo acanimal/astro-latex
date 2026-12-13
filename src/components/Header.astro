@@ -1,6 +1,7 @@
 ---
 import { SITE } from "../config.ts";
 import SiteNav from "./SiteNav.astro";
+import { withBase } from "../lib/url.ts";
 
 /**
  * Running head, as `fancyhdr` sets it: a left and a right mark on one line
@@ -34,11 +35,11 @@ const { head } = Astro.props;
         {head.title}
       </span>
     ) : head.kind === "chapter" ? (
-      <a class="head-mark head-mark--left" href={head.book.href}>
+      <a class="head-mark head-mark--left" href={withBase(head.book.href)}>
         {head.book.title}
       </a>
     ) : (
-      <a class="head-mark head-mark--left site-title" href="/">
+      <a class="head-mark head-mark--left site-title" href={withBase("/")}>
         {SITE.title}
       </a>
     )}

@@ -1,9 +1,10 @@
 import type { ImageMetadata } from "astro";
 import { FEATURES, SITE } from "../config.ts";
+import { withBase } from "./url.ts";
 
 /** Path of the generated social image for a post. */
 export function generatedOgPath(postId: string): string {
-  return `/og/posts/${postId}.png`;
+  return withBase(`/og/posts/${postId}.png`);
 }
 
 /** Route of the social image for a book cover or one of its chapters. */
@@ -13,7 +14,7 @@ export function bookOgRoute(bookId: string, chapterSlug?: string): string {
 
 /** Default site social image (custom or generated). */
 export function defaultOgImage(): string {
-  return SITE.ogImage ?? "/og/default.png";
+  return withBase(SITE.ogImage ?? "/og/default.png");
 }
 
 /**
@@ -24,7 +25,8 @@ export function postOgImage(
   postId: string,
   ogImage?: ImageMetadata | string,
 ): string {
-  if (ogImage) return typeof ogImage === "string" ? ogImage : ogImage.src;
+  if (ogImage)
+    return typeof ogImage === "string" ? withBase(ogImage) : ogImage.src;
   return FEATURES.dynamicOgImage ? generatedOgPath(postId) : defaultOgImage();
 }
 
@@ -38,9 +40,10 @@ export function bookOgImage(
   chapterSlug?: string,
   ogImage?: ImageMetadata | string,
 ): string {
-  if (ogImage) return typeof ogImage === "string" ? ogImage : ogImage.src;
+  if (ogImage)
+    return typeof ogImage === "string" ? withBase(ogImage) : ogImage.src;
   return FEATURES.dynamicOgImage
-    ? `/og/${bookOgRoute(bookId, chapterSlug)}.png`
+    ? withBase(`/og/${bookOgRoute(bookId, chapterSlug)}.png`)
     : defaultOgImage();
 }
 

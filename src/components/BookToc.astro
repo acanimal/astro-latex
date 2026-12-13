@@ -4,6 +4,7 @@ import DraftMark from "./DraftMark.astro";
 import { t } from "../i18n.ts";
 import { isUnpublished } from "../lib/posts.ts";
 import type { Chapter } from "../lib/content.ts";
+import { withBase } from "../lib/url.ts";
 
 /**
  * A book's \tableofcontents: each published chapter with its label, and its
@@ -46,7 +47,7 @@ const items = chapters.flatMap(({ chapter, headings }) => {
     <ol>
       {items.map((item) => (
         <li class={`depth-${item.depth}`}>
-          <a href={item.href}>
+          <a href={withBase(item.href)}>
             <span class="toc-num">{item.number}</span>
             <span class="toc-text">{item.text}</span>
             {item.draft && <DraftMark />}

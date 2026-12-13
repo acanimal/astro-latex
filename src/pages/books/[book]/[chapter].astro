@@ -16,6 +16,7 @@ import {
 } from "../../../lib/content.ts";
 import { isUnpublished } from "../../../lib/posts.ts";
 import { absoluteUrl, bookOgImage } from "../../../lib/seo.ts";
+import { withBase } from "../../../lib/url.ts";
 
 export const getStaticPaths = (async () => {
   const books = await getPublishedBooks();
@@ -40,10 +41,10 @@ const { title, description, author, pubDate, updatedDate, timezone } =
   chapter.data;
 
 const site = Astro.site ?? SITE.url;
-const bookUrl = absoluteUrl(`/books/${book.id}/`, site);
+const bookUrl = absoluteUrl(withBase(`/books/${book.id}/`), site);
 const url =
   chapter.data.canonicalURL ??
-  absoluteUrl(`/books/${book.id}/${chapter.slug}/`, site);
+  absoluteUrl(withBase(`/books/${book.id}/${chapter.slug}/`), site);
 const fullTitle = `${title} · ${book.data.title}`;
 const ogImage = bookOgImage(book.id, chapter.slug, chapter.data.ogImage);
 const draft = isUnpublished(chapter);
@@ -106,7 +107,7 @@ const jsonLd = {
     draft={draft}
   >
     <p class="post-nav-top" slot="before" data-pagefind-ignore>
-      <a href={`/books/${book.id}/`}>← {t("book.toBook")}</a>
+      <a href={withBase(`/books/${book.id}/`)}>← {t("book.toBook")}</a>
     </p>
 
     <Content components={mdxComponents} />

@@ -8,6 +8,7 @@ import { t } from "../i18n.ts";
 import type { Post } from "../lib/content.ts";
 import { isUnpublished } from "../lib/posts.ts";
 import { absoluteUrl, postOgImage } from "../lib/seo.ts";
+import { withBase } from "../lib/url.ts";
 
 export interface Props {
   post: Post;
@@ -20,7 +21,7 @@ const { title, description, author, pubDate, updatedDate, tags, timezone } =
 
 const url =
   post.data.canonicalURL ??
-  absoluteUrl(`/posts/${post.id}/`, Astro.site ?? undefined);
+  absoluteUrl(withBase(`/posts/${post.id}/`), Astro.site ?? undefined);
 const showToc = FEATURES.toc && !post.data.hideToc;
 ---
 
@@ -54,7 +55,7 @@ const showToc = FEATURES.toc && !post.data.hideToc;
   >
     {FEATURES.backButton && (
       <p class="post-nav-top" slot="before" data-pagefind-ignore>
-        <a href="/posts/" data-back-link>
+        <a href={withBase("/posts/")} data-back-link>
           ← {t("post.back")}
         </a>
       </p>

@@ -140,4 +140,6 @@ The build is a folder of static files, `dist/`, that any static host can serve: 
 
 Before the first deployment, set `SITE.url` to the public address of the site: canonical URLs, the sitemap, the feed and social images depend on it.
 
+To serve the site under a subpath, such as GitHub project pages (`https://user.github.io/repo/`), build it with the `BASE_PATH` environment variable (`BASE_PATH=/repo npm run build`); `SITE_URL` overrides `SITE.url` in the same way. Internal links, including root-relative links in your Markdown (`[manual](/books/manual/)`), are prefixed automatically. The theme repository includes a GitHub Actions workflow, `.github/workflows/deploy.yml`, that builds and publishes the site to GitHub Pages on every push to `main`; enable it with _Settings → Pages → Source: GitHub Actions_.
+
 Scheduled posts and chapters are published by the first build after their date. To publish them on time, trigger a build periodically, for example with a daily deploy hook or a scheduled CI job.

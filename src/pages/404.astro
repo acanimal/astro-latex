@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import { t } from "../i18n.ts";
+import { withBase } from "../lib/url.ts";
 ---
 
 <Base title={t("notFound.title")} noindex>
@@ -8,7 +9,7 @@ import { t } from "../i18n.ts";
   <div class="prose" style="text-align: center">
     <p>{t("notFound.body")}</p>
     <p>
-      <a href="/">{t("notFound.home")}</a>
+      <a href={withBase("/")}>{t("notFound.home")}</a>
     </p>
   </div>
 </Base>

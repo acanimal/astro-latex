@@ -7,6 +7,7 @@ import Footer from "../components/Footer.astro";
 import { FEATURES, SITE } from "../config.ts";
 import { t } from "../i18n.ts";
 import { absoluteUrl, defaultOgImage } from "../lib/seo.ts";
+import { withBase } from "../lib/url.ts";
 
 export interface Props {
   title?: string;
@@ -111,26 +112,30 @@ const THEME_SCRIPT = `try {
     <meta name="generator" content={Astro.generator} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="icon" type="image/svg+xml" href={withBase("/favicon.svg")} />
+    <link
+      rel="icon"
+      href={withBase("/favicon.ico")}
+      sizes="16x16 32x32 48x48"
+    />
+    <link rel="apple-touch-icon" href={withBase("/apple-touch-icon.png")} />
+    <link rel="sitemap" href={withBase("/sitemap-index.xml")} />
     <link
       rel="alternate"
       type="application/rss+xml"
       title={SITE.title}
-      href={new URL("rss.xml", Astro.site ?? SITE.url)}
+      href={absoluteUrl(withBase("/rss.xml"), Astro.site ?? SITE.url)}
     />
     <link
       rel="preload"
-      href="/fonts/lmroman10-regular.woff2"
+      href={withBase("/fonts/lmroman10-regular.woff2")}
       as="font"
       type="font/woff2"
       crossorigin
     />
     <link
       rel="preload"
-      href="/fonts/lmroman10-italic.woff2"
+      href={withBase("/fonts/lmroman10-italic.woff2")}
       as="font"
       type="font/woff2"
       crossorigin

@@ -5,6 +5,7 @@ import DraftMark from "../../components/DraftMark.astro";
 import { t } from "../../i18n.ts";
 import { isBookUnpublished, lastPublished } from "../../lib/books.ts";
 import { getPublishedBooks } from "../../lib/content.ts";
+import { withBase } from "../../lib/url.ts";
 
 /**
  * `/books/` only exists when there is a published book. This cannot be
@@ -28,7 +29,7 @@ const books = (await getPublishedBooks()).sort(
   <ul class="book-list">
     {books.map(({ book, chapters }) => (
       <li>
-        <a class="book-title" href={`/books/${book.id}/`}>
+        <a class="book-title" href={withBase(`/books/${book.id}/`)}>
           {book.data.title}
         </a>
         {isBookUnpublished(chapters) && <DraftMark />}

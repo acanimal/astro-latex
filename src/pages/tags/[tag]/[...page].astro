@@ -11,6 +11,7 @@ import {
   postItem,
   type Post,
 } from "../../../lib/content.ts";
+import { withBase } from "../../../lib/url.ts";
 
 export const getStaticPaths = (async ({ paginate }) => {
   const tags = await getAllTags();
@@ -44,6 +45,6 @@ const heading = t("tags.tagged", { tag: name });
     next={page.url.next}
   />
   <p class="more-link">
-    <a href="/tags/">{t("tags.title")} →</a>
+    <a href={withBase("/tags/")}>{t("tags.title")} →</a>
   </p>
 </Base>

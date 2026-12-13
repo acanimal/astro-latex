@@ -3,6 +3,7 @@ import DraftMark from "./DraftMark.astro";
 import { t } from "../i18n.ts";
 import { isUnpublished } from "../lib/posts.ts";
 import type { Chapter } from "../lib/content.ts";
+import { withBase } from "../lib/url.ts";
 
 /** Links to the previous and next published chapter, in reading order. */
 export interface Props {
@@ -21,7 +22,7 @@ function heading(chapter: Chapter): string {
   return `${word} ${chapter.label}. ${chapter.data.title}`;
 }
 
-const href = (c: Chapter) => `/books/${c.book}/${c.slug}/`;
+const href = (c: Chapter) => withBase(`/books/${c.book}/${c.slug}/`);
 ---
 
 {(prev || next) && (

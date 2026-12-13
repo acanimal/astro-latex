@@ -2,6 +2,7 @@
 import DraftMark from "./DraftMark.astro";
 import { formatDate } from "../i18n.ts";
 import type { ListItem } from "../lib/content.ts";
+import { withBase } from "../lib/url.ts";
 
 export interface Props {
   items: ListItem[];
@@ -15,7 +16,7 @@ const { items, showDescription = false } = Astro.props;
   {items.map((item) => (
     <li>
       <span class="post-link">
-        <a href={item.href}>{item.title}</a>
+        <a href={withBase(item.href)}>{item.title}</a>
         {item.draft && <DraftMark />}
       </span>
       <span class="post-leader" aria-hidden="true" />

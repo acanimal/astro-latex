@@ -9,6 +9,7 @@ import { SITE } from "../../../config.ts";
 import { isBookUnpublished } from "../../../lib/books.ts";
 import { getPublishedBooks } from "../../../lib/content.ts";
 import { absoluteUrl, bookOgImage } from "../../../lib/seo.ts";
+import { withBase } from "../../../lib/url.ts";
 
 export const getStaticPaths = (async () => {
   const books = await getPublishedBooks();
@@ -36,7 +37,7 @@ const { Content } = await render(book);
 const { title, subtitle, author, description } = book.data;
 
 const site = Astro.site ?? SITE.url;
-const url = absoluteUrl(`/books/${book.id}/`, site);
+const url = absoluteUrl(withBase(`/books/${book.id}/`), site);
 const ogImage = bookOgImage(book.id, undefined, book.data.ogImage);
 const draft = isBookUnpublished(toc.map(({ chapter }) => chapter));
 
@@ -55,7 +56,7 @@ const jsonLd = {
     "@type": "Chapter",
     name: chapter.data.title,
     position: chapter.label ?? undefined,
-    url: absoluteUrl(`/books/${book.id}/${chapter.slug}/`, site),
+    url: absoluteUrl(withBase(`/books/${book.id}/${chapter.slug}/`), site),
   })),
 };
 ---

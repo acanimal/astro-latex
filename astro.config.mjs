@@ -12,6 +12,7 @@ import {
 } from "@shikijs/transformers";
 import { FEATURES, SITE } from "./src/config.ts";
 import { t } from "./src/i18n.ts";
+import { rehypeBase } from "./src/lib/rehype-base.ts";
 import { transformerTitle } from "./src/lib/shiki.ts";
 import { latexDark, latexLight, latexSepia } from "./src/lib/shiki-themes.ts";
 
@@ -39,16 +40,25 @@ function optionalRoutes() {
   };
 }
 
+/**
+ * `SITE_URL` and `BASE_PATH` override the site URL and serve it under a
+ * subpath, e.g. for GitHub project pages (`https://user.github.io/repo/`).
+ */
+const site = process.env.SITE_URL || SITE.url;
+const base = process.env.BASE_PATH || "/";
+
 // https://astro.build/config
 export default defineConfig({
-  site: SITE.url,
+  site,
+  base,
   trailingSlash: "ignore",
   integrations: [
     optionalRoutes(),
     mdx(),
     sitemap({
       // The search page has no content of its own for the sitemap.
-      filter: (page) => !new URL(page).pathname.startsWith("/search"),
+      filter: (page) =>
+        !new URL(page).pathname.startsWith(`${base.replace(/\/$/, "")}/search`),
     }),
   ],
   markdown: {
@@ -60,6 +70,7 @@ export default defineConfig({
           rehypeKatex,
           { throwOnError: false, strict: "ignore", errorColor: "#c41a1a" },
         ],
+        [rehypeBase, { base }],
       ],
       remarkRehype: {
         footnoteLabel: t("post.footnotes"),

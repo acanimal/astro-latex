@@ -3,6 +3,7 @@ import { FEATURES, SHARE_LINKS } from "../config.ts";
 import { t } from "../i18n.ts";
 import { tagSlug } from "../lib/posts.ts";
 import { shareUrl } from "../lib/seo.ts";
+import { withBase } from "../lib/url.ts";
 
 /**
  * Footer shared by posts and book chapters: tags (posts only), share links,
@@ -33,7 +34,7 @@ const editUrl =
       <ul class="inline-list">
         {tags.map((tag) => (
           <li>
-            <a href={`/tags/${tagSlug(tag)}/`}>{tag}</a>
+            <a href={withBase(`/tags/${tagSlug(tag)}/`)}>{tag}</a>
           </li>
         ))}
       </ul>
