@@ -67,8 +67,8 @@ export interface ShareLink {
 }
 
 export const SITE = {
-  url: "https://example.com",
-  title: "Notes in Latin Modern",
+  url: "https://www.acuriousanimal.com/astro-latex",
+  title: "Astro-LaTeX",
   author: "Ada Lovelace",
   description:
     "A personal blog that looks like a document typeset with LaTeX: math, code and prose.",
@@ -100,8 +100,10 @@ export const FEATURES = {
 } satisfies FeaturesConfig;
 
 export const SOCIALS: SocialLink[] = [
-  { name: "GitHub", url: "https://github.com/user" },
-  { name: "Mastodon", url: "https://mastodon.social/@user" },
+  { name: "GitHub", url: "https://github.com/acanimal/astro-latex" },
+  { name: "LinkedIn", url: "https://www.linkedin.com/in/acanimal" },
+  { name: "X", url: "https://www.x.com/acanimal" },
+  { name: "Mastodon", url: "https://mastodon.social/@acanimal" },
 ];
 
 export const SHARE_LINKS: ShareLink[] = [
